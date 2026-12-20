@@ -1,0 +1,1 @@
+ALTER TABLE `dishes` ADD `servings_left` integer CHECK (`servings_left` >= 0);

@@ -5,6 +5,7 @@ import { eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import * as s from '../../db/schema';
 import { totals } from '../../lib/orders';
+import { shortOf } from '../../lib/stock';
 
 export const prerender = false;
 
@@ -42,15 +43,32 @@ export const POST: APIRoute = async ({ request }) => {
   const lines = b.items.map((i) => ({ dish: found.find((d) => d.id === i.id), qty: i.qty }));
   const gone = lines.find((l) => !l.dish || l.dish.soldOut);
   if (gone) return json({ error: `${gone.dish?.name ?? 'A dish'} is sold out` }, 409);
+  const short = shortOf(b.items, found);
+  if (short) return json({ error: `Only ${short.servingsLeft} of ${short.name} left. Lower the quantity and try again` }, 409);
 
   const t = totals(lines.map((l) => ({ price: l.dish!.price, qty: l.qty })), b.type);
   if (b.cashBill !== null && b.cashBill < t.total) return json({ error: 'That bill is smaller than the total' }, 400);
 
   const id = crypto.randomUUID();
-  await db.batch([
+  // Count the servings down in the same transaction as the order, so two customers cannot both get the last one
+  const countDown = b.items
+    .filter((i) => found.some((d) => d.id === i.id && d.servingsLeft !== null))
+    .map((i) => db.update(s.dishes).set({
+      servingsLeft: sql`${s.dishes.servingsLeft} - ${i.qty}`,
+      soldOut: sql`case when ${s.dishes.servingsLeft} <= ${i.qty} then 1 else ${s.dishes.soldOut} end`,
+    }).where(eq(s.dishes.id, i.id)));
+  const save = db.batch([
     db.insert(s.orders).values({ id, branchId: b.branchId, type: b.type, customer: b.customer, mobile: b.mobile, address: b.address, cashBill: b.cashBill, ...t,
       number: sql`(select coalesce(max(number), 2000) + 1 from orders)` }),
     db.insert(s.orderItems).values(lines.map((l) => ({ orderId: id, dishId: l.dish!.id, name: l.dish!.name, price: l.dish!.price, qty: l.qty }))),
+    ...countDown,
   ]);
+  try {
+    await save;
+  } catch (error) {
+    // The database check: someone else took the servings between the look above and now
+    if (!`${error} ${(error as Error).cause}`.includes('CHECK constraint')) throw error;
+    return json({ error: 'Someone just ordered the last of a dish. Check your order and try again' }, 409);
+  }
   return json({ id }, 201);
 };

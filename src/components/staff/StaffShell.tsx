@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 
-// Screens without an href are not built yet
-const SCREENS: { name: string; href?: string }[] = [
-  { name: 'Today' }, { name: 'Orders', href: '/staff/orders' }, { name: 'Reservations', href: '/staff/reservations' }, { name: 'Menu', href: '/staff/menu' },
+const SCREENS = [
+  { name: 'Today', href: '/staff' }, { name: 'Orders', href: '/staff/orders' }, { name: 'Reservations', href: '/staff/reservations' }, { name: 'Menu', href: '/staff/menu' },
 ];
 
 const item = 'flex min-h-[46px] items-center justify-between gap-2.5 rounded-control px-3.5 font-semibold';
@@ -20,9 +19,7 @@ export default function StaffShell({ current, counts, staff, children }: { curre
                 {counts[name] ? <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-yolk text-sm font-extrabold text-ink">{counts[name]}</span> : null}
               </>
             );
-            return href
-              ? <a key={name} href={href} aria-current={current === name ? 'page' : undefined} className={`${item} ${current === name ? 'bg-leaf-2' : ''}`}>{content}</a>
-              : <span key={name} aria-disabled="true" title="Not built yet" className={`${item} opacity-50`}>{content}</span>;
+            return <a key={name} href={href} aria-current={current === name ? 'page' : undefined} className={`${item} ${current === name ? 'bg-leaf-2' : ''}`}>{content}</a>;
           })}
         </nav>
         <p className="mt-auto break-words px-3.5 text-[15px] leading-normal max-wide:hidden">{staff}</p>

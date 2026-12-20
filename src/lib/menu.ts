@@ -20,6 +20,7 @@ export type MenuDish = {
   image: string | null;
   allergens: string[];
   soldOut: boolean;
+  servingsLeft: number | null; // null = not counted
 };
 
 export type Menu = {
@@ -30,8 +31,8 @@ export type Menu = {
 };
 
 // What has been typed in the edit form and not saved. The price stays text, as the input holds it.
-export type Draft = { description?: string; price?: string; serves?: string; allergens?: string[] };
-export type Change = Partial<Pick<MenuDish, 'description' | 'price' | 'serves' | 'allergens'>>;
+export type Draft = { description?: string; price?: string; serves?: string; allergens?: string[]; servings?: string };
+export type Change = Partial<Pick<MenuDish, 'description' | 'price' | 'serves' | 'allergens' | 'servingsLeft'>>;
 
 export const sameAllergens = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
@@ -44,5 +45,9 @@ export function changedFields(dish: MenuDish, draft: Draft): Change {
   if (serves !== undefined && serves !== dish.serves) change.serves = serves;
   if (draft.price !== undefined && Number(draft.price) !== dish.price) change.price = Number(draft.price);
   if (draft.allergens && !sameAllergens(draft.allergens, dish.allergens)) change.allergens = draft.allergens;
+  if (draft.servings !== undefined) {
+    const left = draft.servings === '' ? null : Number(draft.servings); // blank stops counting
+    if (left !== dish.servingsLeft) change.servingsLeft = left;
+  }
   return change;
 }

@@ -20,6 +20,9 @@ export const dishes = sqliteTable('dishes', {
   image: text('image'),
   allergens: text('allergens', { mode: 'json' }).$type<string[]>().notNull().default([]),
   soldOut: integer('sold_out', { mode: 'boolean' }).notNull().default(false),
+  // null = not counted. The database refuses to go below 0: that check is written by hand in
+  // migration 0002, so keep it if a later migration rebuilds this table.
+  servingsLeft: integer('servings_left'),
 });
 
 export const orders = sqliteTable('orders', {

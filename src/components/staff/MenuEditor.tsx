@@ -94,7 +94,7 @@ export default function MenuEditor() {
     const id = `new-${crypto.randomUUID()}`; // stands in until the server has made the dish
     const result = await send(
       id,
-      () => { setDishes((list) => [...list, { ...values, id, image: null, soldOut: false }]); setAdding(false); setSelected(id); },
+      () => { setDishes((list) => [...list, { ...values, id, image: null, soldOut: false, servingsLeft: null }]); setAdding(false); setSelected(id); },
       () => { setDishes((list) => list.filter((d) => d.id !== id)); setAdding(true); setSelected(''); },
       () => call<MenuDish>('/api/staff/dishes', { method: 'POST', body: JSON.stringify(values) }),
       `${added.name.trim()} was not added.`,
@@ -124,6 +124,7 @@ export default function MenuEditor() {
       if (next.description === dish.description) delete next.description;
       if (next.serves === dish.serves) delete next.serves;
       if (next.price === String(dish.price)) delete next.price;
+      if (next.servings === String(dish.servingsLeft ?? '')) delete next.servings;
       if (next.allergens && sameAllergens(next.allergens, dish.allergens)) delete next.allergens;
       return { ...all, [dish.id]: next };
     });
@@ -277,6 +278,11 @@ function EditForm({ dish, draft, saving, saved, onChange, onSave }: { dish: Menu
             values={{ description: draft.description ?? dish.description, price: draft.price ?? String(dish.price), serves: draft.serves ?? dish.serves, allergens: draft.allergens ?? dish.allergens }}
             onChange={onChange}
           />
+          <label className={label}>
+            Servings left
+            <input type="number" inputMode="numeric" min={0} max={999} step={1} placeholder="Not counted" value={draft.servings ?? dish.servingsLeft ?? ''} onChange={(e) => onChange({ servings: e.target.value })} className={`${field} h-[50px] text-[17px] font-normal`} />
+            <span className="font-normal text-mute">Online orders count it down, and the dish shows as sold out at 0. Take off dine-in servings here. Leave blank to stop counting.</span>
+          </label>
           <button type="submit" disabled={!changed} className={primary}>{saving ? 'Saving…' : 'Save changes'}</button>
         </fieldset>
         <p aria-live="polite" className="pt-2 font-semibold text-leaf-2">{saved && 'Saved. Customers see it now.'}</p>

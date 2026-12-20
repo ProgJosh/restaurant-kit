@@ -12,7 +12,10 @@ const fields = {
   allergens: z.array(z.enum(ALLERGENS), { message: 'Pick allergens from the list' }).transform((list) => ALLERGENS.filter((a) => list.includes(a))),
 };
 
-export const DishChange = z.object({ ...fields, soldOut: z.boolean() }).partial()
+const COUNT = 'Enter the servings left as a whole number up to 999';
+const servingsLeft = z.number({ message: COUNT }).int(COUNT).min(0, COUNT).max(999, COUNT).nullable();
+
+export const DishChange = z.object({ ...fields, soldOut: z.boolean(), servingsLeft }).partial()
   .refine((change) => Object.keys(change).length > 0, { message: 'Nothing to change' });
 
 export const NewDish = z.object({

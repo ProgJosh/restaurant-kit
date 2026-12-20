@@ -1,0 +1,9 @@
+---
+import Staff from '../../layouts/Staff.astro';
+import TodayBoard from '../../components/staff/TodayBoard';
+---
+<Staff title="Staff: today">
+  <TodayBoard client:only="react">
+    <p slot="fallback" class="p-8">Loading today…</p>
+  </TodayBoard>
+</Staff>

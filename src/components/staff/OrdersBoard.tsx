@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import StaffShell from './StaffShell';
 import useChime from './useChime';
+import OrderSwitches from './OrderSwitches';
 import usePolling from './usePolling';
 import call from './call';
 import { action, cashLine, COLUMNS, isLate, minutesSince, type Board, type OpenStatus, type Ticket } from '../../lib/board';
@@ -100,19 +101,7 @@ export default function OrdersBoard() {
             </p>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
-          {!soundReady && (
-            <button type="button" onClick={unlock} className="min-h-12 cursor-pointer rounded-control bg-yolk px-4 font-bold">Turn on new-order sound</button>
-          )}
-          {branch && (
-            <button type="button" aria-pressed={branch.acceptingOrders} onClick={() => setAccepting(!branch.acceptingOrders)} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-control border-[1.5px] border-field bg-paper px-4 font-bold">
-              <span aria-hidden="true" className={`relative block h-6 w-10 rounded-full ${branch.acceptingOrders ? 'bg-leaf-2' : 'bg-field'}`}>
-                <span className={`absolute top-[3px] size-[18px] rounded-full bg-white ${branch.acceptingOrders ? 'left-[19px]' : 'left-[3px]'}`} />
-              </span>
-              {branch.acceptingOrders ? 'Taking online orders' : 'Online orders are off'}
-            </button>
-          )}
-        </div>
+        <OrderSwitches soundReady={soundReady} onSound={unlock} accepting={branch?.acceptingOrders} onAccepting={setAccepting} />
       </div>
 
       <div aria-live="assertive">

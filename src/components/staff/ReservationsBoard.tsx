@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import StaffShell from './StaffShell';
 import usePolling from './usePolling';
+import TextGuest from './TextGuest';
 import call from './call';
-import { dayOf, endOf, hourRange, isLive, openTables, STEPS, suggestTables, type Action, type Booking, type Floor, type Sitting, type Table } from '../../lib/floor';
+import { allergy, dayOf, endOf, guestCount, hourRange, isLive, openTables, shortDay, STEPS, suggestTables, toldGuest, type Action, type Booking, type Floor, type Sitting, type Table, type Told } from '../../lib/floor';
 import { dateParts, minutesFor, startsAt, upcomingDays } from '../../lib/reservations';
 import { clock } from '../../lib/tracking';
 
@@ -17,13 +18,9 @@ const LOOK = {
 };
 const WORDS = { seated: 'Seated', confirmed: 'Confirmed', requested: 'Waiting for your reply' };
 
-const guestCount = (n: number) => `${n} ${n === 1 ? 'guest' : 'guests'}`;
-const shortDay = (date: string) => { const p = dateParts(date); return `${p.weekday} ${p.day} ${p.month}`; };
 const sittingNow = (seconds: number): Sitting => (seconds - startsAt(dayOf(seconds), '17:00') < 0 ? 'lunch' : 'dinner');
-const allergy = (note: string) => /allerg/i.test(note);
 
 type Act = (booking: Booking, action: Action, tableId?: string) => void;
-type Told = { name: string; mobile: string; text: string; message: string };
 
 export default function ReservationsBoard() {
   const [branchId, setBranchId] = useState(() => localStorage.getItem(BRANCH_KEY) ?? '');
@@ -98,16 +95,7 @@ export default function ReservationsBoard() {
     const sent = await change(booking.id, booking, after,
       () => call(`/api/staff/reservations/${booking.id}`, { method: 'POST', body: JSON.stringify({ action, tableId }) }),
       `${booking.name} was not changed.`);
-    // The site sends no texts, so offer one ready to send
-    if (!sent || !booking.mobile || !['confirm', 'decline', 'cancel'].includes(action)) return;
-    const when = `${shortDay(dayOf(booking.startsAt))} at ${clock(booking.startsAt)}`;
-    const table = `your table for ${booking.guests} on ${when}`;
-    setTold({
-      name: booking.name,
-      mobile: booking.mobile,
-      text: action === 'confirm' ? `${booking.name} is confirmed.` : `${booking.name}’s booking is off.`,
-      message: action === 'confirm' ? `Dulang ${branch?.name}: ${table} is confirmed.` : `Dulang ${branch?.name}: sorry, we cannot hold ${table}.`,
-    });
+    if (sent) setTold(toldGuest(booking, action, branch?.name ?? ''));
   };
 
   async function seatWalkIn(guests: number, table: Table, name: string) {
@@ -177,14 +165,7 @@ export default function ReservationsBoard() {
         {failed && <p className="mb-3 rounded-[14px] bg-salt px-4 py-3 font-bold text-white">{failed}</p>}
         {offline && <p className="mb-3 rounded-[14px] bg-salt px-4 py-3 font-bold text-white">{offline}. This screen may be out of date. Still trying; reload the page if this stays.</p>}
       </div>
-      <div aria-live="polite">
-        {told && (
-          <p className="mb-3 flex flex-wrap items-center gap-x-3 rounded-[14px] bg-paper px-4 py-2">
-            <strong>{told.text}</strong>
-            <a href={`sms:${told.mobile}?body=${encodeURIComponent(told.message)}`} className="inline-flex min-h-11 items-center font-bold underline">Text {told.mobile}</a>
-          </p>
-        )}
-      </div>
+      <TextGuest told={told} />
 
       {!floor ? (
         !offline && <p className="text-mute">Loading reservations…</p>
