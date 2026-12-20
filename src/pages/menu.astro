@@ -3,26 +3,21 @@ import Base from '../layouts/Base.astro';
 import DishCard from '../components/DishCard.astro';
 import { CartBar, CartPanel, OrderTypeToggle } from '../components/Cart';
 import { loadDishes } from '../lib/dishes';
+import { SECTIONS } from '../lib/menu';
 
 // Rendered per request so prices and sold-out dishes are current.
 export const prerender = false;
 
 const { dishes, failed } = await loadDishes();
 
-const sections = [
-  ['sabaw', 'Sabaw', 'soups'],
-  ['ulam', 'Ulam', 'mains'],
-  ['ihaw', 'Inihaw at pampagana', 'grill and starters'],
-  ['kanin', 'Kanin', 'rice'],
-  ['matamis', 'Matamis at inumin', 'sweets and drinks'],
-].flatMap(([id, title, english]) => {
+const sections = SECTIONS.flatMap(({ id, title, english }) => {
   const list = dishes.filter((d) => d.section === id);
   if (!list.length) return [];
   const photos = list.filter((d) => d.image);
   // Photos sit two per row; with an odd number the first takes a full row. Text rows come last.
   const lead = photos.length % 2 === 1 ? photos[0]!.id : null;
   const cards = [...photos, ...list.filter((d) => !d.image)].map((dish) => ({ dish, wide: !dish.image || dish.id === lead }));
-  return [{ id: id!, title: title!, english: english!, cards }];
+  return [{ id, title, english, cards }];
 });
 ---
 <Base title="Menu | Dulang" description="Sabaw, ulam, grill, rice and sweets in sharing sizes. Order for delivery or pickup, cash only.">

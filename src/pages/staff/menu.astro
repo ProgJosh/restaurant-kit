@@ -1,0 +1,9 @@
+---
+import Staff from '../../layouts/Staff.astro';
+import MenuEditor from '../../components/staff/MenuEditor';
+---
+<Staff title="Staff: menu">
+  <MenuEditor client:only="react">
+    <p slot="fallback" class="p-8">Loading the menu…</p>
+  </MenuEditor>
+</Staff>

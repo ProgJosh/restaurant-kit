@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 // Screens without an href are not built yet
 const SCREENS: { name: string; href?: string }[] = [
-  { name: 'Today' }, { name: 'Orders', href: '/staff/orders' }, { name: 'Reservations', href: '/staff/reservations' }, { name: 'Menu' },
+  { name: 'Today' }, { name: 'Orders', href: '/staff/orders' }, { name: 'Reservations', href: '/staff/reservations' }, { name: 'Menu', href: '/staff/menu' },
 ];
 
 const item = 'flex min-h-[46px] items-center justify-between gap-2.5 rounded-control px-3.5 font-semibold';
