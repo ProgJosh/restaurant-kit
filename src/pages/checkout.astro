@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Checkout from '../components/Checkout';
+import { branches } from '../lib/branches';
+import { loadDishes } from '../lib/dishes';
+
+export const prerender = false;
+
+const { dishes, failed } = await loadDishes();
+---
+<Base title="Check out | Dulang" noindex>
+  <div class="mx-auto max-w-[1440px] px-5 pt-[60px] max-wide:pb-10 wide:px-10 wide:pb-[104px]">
+    <h1 class="display mb-10 text-[78px] wide:text-[132px] wide:leading-[.82]">Check out</h1>
+    {dishes.length > 0 ? (
+      // client:only because the page depends on the saved cart, which only the browser has
+      <Checkout client:only="react" dishes={dishes} branches={branches.map(({ id, name }) => ({ id, name }))}>
+        <p slot="fallback" class="text-lg">Loading your order…</p>
+      </Checkout>
+    ) : (
+      <p class="pb-10 text-lg">{failed ? 'We could not load the menu. Please refresh in a moment.' : 'Online ordering is not ready yet. Please call the branch.'}</p>
+    )}
+  </div>
+</Base>

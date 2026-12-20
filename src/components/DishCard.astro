@@ -1,0 +1,20 @@
+---
+import AddButton from './AddButton';
+import type { Dish } from './TablePicker';
+import { peso } from '../lib/orders';
+
+interface Props { dish: Dish & { allergens: string[] }; wide: boolean }
+const { dish, wide } = Astro.props;
+const allergens = new Intl.ListFormat('en').format(dish.allergens.map((a) => a.toLowerCase()));
+---
+<article class:list={['flex flex-col overflow-hidden rounded-2xl bg-paper', wide && '@min-[34rem]:col-span-2 @min-[34rem]:flex-row']}>
+  {dish.image && <img src={`/images/${dish.image}`} alt="" loading="lazy" class:list={['aspect-[3/2] w-full flex-none object-cover', wide && '@min-[34rem]:w-1/2']} />}
+  <div class="flex min-w-0 flex-1 flex-col gap-2 py-[18px] pl-5 pr-[18px]">
+    <h3 class="text-[21px] font-bold leading-[1.2]">{dish.name}</h3>
+    <p class="flex-1 text-base leading-[1.45] text-mute">{allergens ? `${dish.description}. Contains ${allergens}.` : dish.description}</p>
+    <div class="flex items-center justify-between gap-3 pt-1.5">
+      <span class="text-[17px]"><strong>{peso(dish.price)}</strong> <span class="text-mute">{dish.serves}</span></span>
+      <AddButton client:visible id={dish.id} name={dish.name} soldOut={dish.soldOut} className="min-h-[46px] flex-none px-[18px] text-base" />
+    </div>
+  </div>
+</article>

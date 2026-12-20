@@ -1,0 +1,1 @@
+CREATE INDEX `tables_branch` ON `tables` (`branch_id`);

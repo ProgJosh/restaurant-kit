@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Reserve a table</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..800&family=Anybody:wdth,wght@50..150,100..900&display=swap">
+<style>
+body{margin:0;background:#EEF1EA}
+a{color:#10241A}a:hover{color:#1B5433}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #F4A51C;outline-offset:3px}
+.only-s{display:none !important}
+[data-scroll]{scrollbar-width:none}[data-scroll]::-webkit-scrollbar{display:none}
+
+@media (max-width:860px){
+.only-l{display:none !important}.only-s{display:flex !important}
+.pad{padding-left:20px !important;padding-right:20px !important}
+.h0{font-size:78px !important;white-space:normal !important;line-height:.86 !important}.h1{font-size:64px !important}.h2{font-size:46px !important}
+.stack{grid-template-columns:minmax(0,1fr) !important}
+.two{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+.three{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+.sec{padding-top:60px !important;padding-bottom:60px !important}
+.tbl{width:940px !important}.side{position:static !important}
+.spn{grid-column:auto !important}.full{grid-column:1/-1 !important}
+.rowd{flex-direction:column !important}.fw{width:100% !important}
+.brc{padding:24px 22px !important}.brc dl{column-gap:16px !important}
+.rail{flex-direction:row !important;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+
+<div style="font-family:'Albert Sans',Helvetica,Arial,sans-serif;color:#10241A;background:#EEF1EA;-webkit-font-smoothing:antialiased">
+<header style="background:#0F3B22;color:#EEF1EA">
+<div class="pad" style="max-width:1440px;margin:0 auto;box-sizing:border-box;padding-left:40px;padding-right:40px;height:88px;display:flex;align-items:center;justify-content:space-between;gap:24px">
+<div style="display:flex;align-items:center;gap:40px">
+<a href="Main.html" aria-label="Dulang, home" style="text-decoration:none;padding:8px 0"><span style="font-family:Anybody,Impact,'Arial Narrow Bold',sans-serif;font-stretch:70%;font-weight:900;font-size:40px;line-height:.8;letter-spacing:-.01em;color:#EEF1EA">Dulang</span></a>
+<nav class="only-l" aria-label="Main" style="display:flex;gap:30px">
+<a href="Menu.html" style="color:#EEF1EA;font-size:17px;font-weight:600;text-decoration:none;padding:14px 0">Menu</a>
+<a href="Reserve.html" style="color:#F4A51C;font-size:17px;font-weight:600;text-decoration:none;padding:14px 0">Reserve</a>
+<a href="Status.html" style="color:#EEF1EA;font-size:17px;font-weight:600;text-decoration:none;padding:14px 0">Track order</a></nav></div>
+<div class="only-l" style="display:flex;align-items:center;gap:24px"><span style="font-size:16px;text-align:right;line-height:1.35">Kapitolyo, Pasig<br>Open until 11 pm</span>
+<a href="Menu.html" style="display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border:0;border-radius:10px;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer;box-sizing:border-box;background:#F4A51C;color:#10241A">Order food</a></div>
+<button class="only-s" style="display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border:0;border-radius:10px;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer;box-sizing:border-box;min-height:46px;padding:0 18px;background:#F4A51C;color:#10241A">Menu</button></div>
+</header>
+<main class="pad" style="max-width:1440px;margin:0 auto;box-sizing:border-box;padding-left:40px;padding-right:40px;padding-top:60px;padding-bottom:104px">
+<h1 class="h0" style="font-family:Anybody,Impact,'Arial Narrow Bold',sans-serif;font-stretch:70%;font-weight:900;margin:0 0 40px;font-size:132px;line-height:.82">Reserve a table</h1>
+<div class="stack" style="display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:56px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:44px">
+<div class="stack" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px">
+<section>
+<h2 style="margin:0 0 14px;font-size:22px;font-weight:700">Branch</h2>
+<div style="display:flex;gap:8px">
+<button aria-pressed="" style="border:1.5px solid #0F3B22;background:#0F3B22;color:#EEF1EA;border-radius:10px;cursor:pointer;font-weight:700;flex:1;height:54px;font-size:17px">Kapitolyo</button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;flex:1;height:54px;font-size:17px">Maginhawa</button></div></section>
+<section>
+<h2 style="margin:0 0 14px;font-size:22px;font-weight:700">Guests</h2>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<button aria-label="1 guest" style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;width:48px;height:54px;font-size:18px">1</button>
+<button aria-label="2 guests" style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;width:48px;height:54px;font-size:18px">2</button>
+<button aria-label="3 guests" style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;width:48px;height:54px;font-size:18px">3</button>
+<button aria-pressed="" aria-label="4 guests" style="border:1.5px solid #0F3B22;background:#0F3B22;color:#EEF1EA;border-radius:10px;cursor:pointer;font-weight:700;width:48px;height:54px;font-size:18px">4</button>
+<button aria-label="5 guests" style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;width:48px;height:54px;font-size:18px">5</button>
+<button aria-label="6 guests" style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;width:48px;height:54px;font-size:18px">6</button>
+<button aria-label="7 guests" style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;width:48px;height:54px;font-size:18px">7</button>
+<button aria-label="8 guests" style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;width:48px;height:54px;font-size:18px">8</button></div></section></div>
+<section>
+<h2 style="margin:0 0 14px;font-size:22px;font-weight:700">Day</h2>
+<div class="three" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px">
+<button aria-pressed="" style="border:1.5px solid #0F3B22;background:#0F3B22;color:#EEF1EA;border-radius:10px;cursor:pointer;font-weight:700;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px"><span style="font-weight:500">Sat</span><span style="font-size:24px;line-height:1.1">19</span><span style="font-size:14px;font-weight:500">Dec</span></button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px"><span style="font-weight:500">Sun</span><span style="font-size:24px;line-height:1.1">20</span><span style="font-size:14px;font-weight:500">Dec</span></button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px"><span style="font-weight:500">Mon</span><span style="font-size:24px;line-height:1.1">21</span><span style="font-size:14px;font-weight:500">Dec</span></button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px"><span style="font-weight:500">Tue</span><span style="font-size:24px;line-height:1.1">22</span><span style="font-size:14px;font-weight:500">Dec</span></button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px"><span style="font-weight:500">Wed</span><span style="font-size:24px;line-height:1.1">23</span><span style="font-size:14px;font-weight:500">Dec</span></button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px"><span style="font-weight:500">Thu</span><span style="font-size:24px;line-height:1.1">24</span><span style="font-size:14px;font-weight:500">Dec</span></button>
+<button disabled="" style="border:1.5px solid #C6CFC4;background:transparent;color:#5F6F65;border-radius:10px;cursor:pointer;font-weight:700;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px"><span style="font-weight:500">Fri</span><span style="font-size:24px;line-height:1.1">25</span><span style="font-size:14px;font-weight:500">Closed</span></button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px"><span style="font-weight:500">Sat</span><span style="font-size:24px;line-height:1.1">26</span><span style="font-size:14px;font-weight:500">Dec</span></button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px"><span style="font-weight:500">Sun</span><span style="font-size:24px;line-height:1.1">27</span><span style="font-size:14px;font-weight:500">Dec</span></button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px"><span style="font-weight:500">Mon</span><span style="font-size:24px;line-height:1.1">28</span><span style="font-size:14px;font-weight:500">Dec</span></button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px"><span style="font-weight:500">Tue</span><span style="font-size:24px;line-height:1.1">29</span><span style="font-size:14px;font-weight:500">Dec</span></button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px"><span style="font-weight:500">Wed</span><span style="font-size:24px;line-height:1.1">30</span><span style="font-size:14px;font-weight:500">Dec</span></button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px"><span style="font-weight:500">Thu</span><span style="font-size:24px;line-height:1.1">31</span><span style="font-size:14px;font-weight:500">Dec</span></button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px"><span style="font-weight:500">Fri</span><span style="font-size:24px;line-height:1.1">1</span><span style="font-size:14px;font-weight:500">Jan</span></button></div></section>
+<section>
+<h2 style="margin:0 0 14px;font-size:22px;font-weight:700">Time</h2>
+<div class="stack" style="display:grid;grid-template-columns:80px 1fr;gap:8px 16px;padding:8px 0;align-items:start"><span style="font-size:17px;padding-top:14px;color:#4A5C51">Lunch</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-width:92px;height:52px;font-size:16px;text-decoration:none">11:30 am</button>
+<button disabled="" style="border:1.5px solid #C6CFC4;background:transparent;color:#5F6F65;border-radius:10px;cursor:pointer;font-weight:700;min-width:92px;height:52px;font-size:16px;text-decoration:line-through">12:00 pm</button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-width:92px;height:52px;font-size:16px;text-decoration:none">12:30 pm</button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-width:92px;height:52px;font-size:16px;text-decoration:none">1:00 pm</button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-width:92px;height:52px;font-size:16px;text-decoration:none">1:30 pm</button></div></div>
+<div class="stack" style="display:grid;grid-template-columns:80px 1fr;gap:8px 16px;padding:8px 0;align-items:start"><span style="font-size:17px;padding-top:14px;color:#4A5C51">Dinner</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-width:92px;height:52px;font-size:16px;text-decoration:none">5:30 pm</button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-width:92px;height:52px;font-size:16px;text-decoration:none">6:00 pm</button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-width:92px;height:52px;font-size:16px;text-decoration:none">6:30 pm</button>
+<button aria-pressed="" style="border:1.5px solid #0F3B22;background:#0F3B22;color:#EEF1EA;border-radius:10px;cursor:pointer;font-weight:700;min-width:92px;height:52px;font-size:16px;text-decoration:none">7:00 pm</button>
+<button disabled="" style="border:1.5px solid #C6CFC4;background:transparent;color:#5F6F65;border-radius:10px;cursor:pointer;font-weight:700;min-width:92px;height:52px;font-size:16px;text-decoration:line-through">7:30 pm</button>
+<button disabled="" style="border:1.5px solid #C6CFC4;background:transparent;color:#5F6F65;border-radius:10px;cursor:pointer;font-weight:700;min-width:92px;height:52px;font-size:16px;text-decoration:line-through">8:00 pm</button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-width:92px;height:52px;font-size:16px;text-decoration:none">8:30 pm</button>
+<button style="border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;border-radius:10px;cursor:pointer;font-weight:700;min-width:92px;height:52px;font-size:16px;text-decoration:none">9:00 pm</button></div></div><p style="margin:12px 0 0;font-size:16px;color:#4A5C51">Crossed-out times are full. Call the branch to join the waiting list.</p></section>
+<section>
+<h2 style="margin:0 0 14px;font-size:22px;font-weight:700">Your details</h2>
+<div class="stack" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+<div class="" style="display:flex;flex-direction:column;gap:7px;"><label for="rn" style="font-size:16px;font-weight:700">Name</label><input id="rn" type="text" value="" placeholder="" style="height:54px;box-sizing:border-box;width:100%;padding:0 16px;border:1.5px solid #7B8A7F;border-radius:10px;background:#FBFCF9;font-size:17px"></div>
+<div class="" style="display:flex;flex-direction:column;gap:7px;"><label for="rm" style="font-size:16px;font-weight:700">Mobile number</label><input id="rm" type="tel" value="" placeholder="0917 000 0000" style="height:54px;box-sizing:border-box;width:100%;padding:0 16px;border:1.5px solid #7B8A7F;border-radius:10px;background:#FBFCF9;font-size:17px"></div>
+<div class="spn" style="display:flex;flex-direction:column;gap:7px;grid-column:span 2"><label for="rq" style="font-size:16px;font-weight:700">Anything we should prepare?</label><input id="rq" type="text" value="" placeholder="High chair, birthday, peanut allergy" style="height:54px;box-sizing:border-box;width:100%;padding:0 16px;border:1.5px solid #7B8A7F;border-radius:10px;background:#FBFCF9;font-size:17px"></div></div></section></div>
+<aside class="side" aria-live="polite" style="position:sticky;top:20px;background:#C4164F;color:#fff;border-radius:18px;padding:32px 32px 28px;display:flex;flex-direction:column;gap:26px"><p class="h1" style="font-family:Anybody,Impact,'Arial Narrow Bold',sans-serif;font-stretch:70%;font-weight:900;margin:0;font-size:84px;line-height:.82">7:00 pm</p><p style="margin:0;font-size:21px;line-height:1.4;font-weight:600">Saturday, 19 December<br>4 guests<br>Dulang Kapitolyo</p>
+<button style="display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border:0;border-radius:10px;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer;box-sizing:border-box;background:#F4A51C;color:#10241A;width:100%;min-height:58px;font-size:18px">Request this table</button><p style="margin:0;font-size:16px;line-height:1.5">The branch confirms by text, usually within 15 minutes. We hold tables for 15 minutes past the hour you picked.</p></aside></div></main>
+<footer style="background:#0F3B22;color:#EEF1EA">
+<div class="pad" style="max-width:1440px;margin:0 auto;box-sizing:border-box;padding-left:40px;padding-right:40px;padding-top:72px;padding-bottom:40px">
+<div class="stack" style="display:grid;grid-template-columns:6fr 3fr 3fr;gap:40px;align-items:end"><span class="h0" style="font-family:Anybody,Impact,'Arial Narrow Bold',sans-serif;font-stretch:70%;font-weight:900;font-size:210px;line-height:.74;letter-spacing:-.015em;color:#EEF1EA">Dulang</span>
+<div style="display:flex;flex-direction:column;font-size:17px">
+<a href="Menu.html" style="color:#EEF1EA;padding:8px 0;font-weight:600">Order pickup or delivery</a>
+<a href="Reserve.html" style="color:#EEF1EA;padding:8px 0;font-weight:600">Reserve a table</a>
+<a href="Status.html" style="color:#EEF1EA;padding:8px 0;font-weight:600">Track an order</a></div>
+<p style="margin:0;font-size:16px;line-height:1.55">A dulang is the low table families once sat around on the floor. Sample restaurant for a website design.</p></div></div></footer></div>
+
+</body>
+</html>

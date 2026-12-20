@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import ReservationPicker from '../components/ReservationPicker';
+import { branches } from '../lib/branches';
+import { MAX_GUESTS, SITTINGS, slotsFor, upcomingDays } from '../lib/reservations';
+
+// Rendered per request so the days start from today
+export const prerender = false;
+
+const now = Date.now() / 1000;
+const days = upcomingDays(now);
+
+// The Home page passes its choices in the address. Anything missing or odd falls back to a default.
+const query = Astro.url.searchParams;
+const branch = branches.find((b) => b.id === query.get('branch')) ?? branches[0]!;
+const day = days.find((d) => d.date === query.get('day') && !d.closed) ?? days.find((d) => slotsFor(branch.close, d.date, now).length > 0) ?? days[0]!;
+const asked = query.get('time') ?? '';
+const guests = Number(query.get('guests'));
+const initial = {
+  branch: branch.id,
+  day: day.date,
+  time: SITTINGS.some((s) => s.times.includes(asked)) ? asked : '19:00',
+  guests: Number.isInteger(guests) && guests >= 1 && guests <= MAX_GUESTS ? guests : 4,
+};
+---
+<Base title="Reserve a table | Dulang" description="Ask for a table at Dulang Kapitolyo or Maginhawa. The branch confirms by text.">
+  <div class="mx-auto max-w-[1440px] px-5 pt-[60px] max-wide:pb-10 wide:px-10 wide:pb-[104px]">
+    <h1 class="display mb-10 text-[78px] wide:text-[132px] wide:leading-[.82]">Reserve a table</h1>
+    <ReservationPicker client:load days={days} initial={initial} branches={branches.map(({ id, name, phone }) => ({ id, name, phone }))} />
+  </div>
+</Base>

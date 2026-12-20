@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import DishCard from '../components/DishCard.astro';
+import { CartBar, CartPanel, OrderTypeToggle } from '../components/Cart';
+import { loadDishes } from '../lib/dishes';
+
+// Rendered per request so prices and sold-out dishes are current.
+export const prerender = false;
+
+const { dishes, failed } = await loadDishes();
+
+const sections = [
+  ['sabaw', 'Sabaw', 'soups'],
+  ['ulam', 'Ulam', 'mains'],
+  ['ihaw', 'Inihaw at pampagana', 'grill and starters'],
+  ['kanin', 'Kanin', 'rice'],
+  ['matamis', 'Matamis at inumin', 'sweets and drinks'],
+].flatMap(([id, title, english]) => {
+  const list = dishes.filter((d) => d.section === id);
+  if (!list.length) return [];
+  const photos = list.filter((d) => d.image);
+  // Photos sit two per row; with an odd number the first takes a full row. Text rows come last.
+  const lead = photos.length % 2 === 1 ? photos[0]!.id : null;
+  const cards = [...photos, ...list.filter((d) => !d.image)].map((dish) => ({ dish, wide: !dish.image || dish.id === lead }));
+  return [{ id: id!, title: title!, english: english!, cards }];
+});
+---
+<Base title="Menu | Dulang" description="Sabaw, ulam, grill, rice and sweets in sharing sizes. Order for delivery or pickup, cash only.">
+  <section class="bg-leaf text-capiz">
+    <div class="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-5 px-5 pb-9 pt-5 wide:px-10">
+      <h1 class="display text-[78px] wide:text-[132px] wide:leading-[.82]">Menu</h1>
+      {sections.length > 0 && <OrderTypeToggle client:visible />}
+    </div>
+  </section>
+
+  {sections.length > 0 ? (
+    <Fragment>
+      <div class="mx-auto grid max-w-[1440px] items-start gap-10 px-5 pb-[104px] pt-9 wide:grid-cols-[clamp(110px,10.4vw,150px)_minmax(0,1fr)_clamp(260px,26vw,372px)] wide:px-10">
+        <nav aria-label="Menu sections" class="flex flex-row flex-wrap gap-1 wide:sticky wide:top-5 wide:flex-col">
+          {sections.map((s) => <a href={`#${s.id}`} class="py-[11px] pr-3.5 text-[17px] font-bold">{s.title}</a>)}
+        </nav>
+        <div class="@container flex min-w-0 flex-col gap-14">
+          {sections.map((s) => (
+            <section id={s.id} class="scroll-mt-5">
+              <div class="flex flex-wrap items-baseline gap-3.5 pb-[18px]">
+                <h2 class="display text-[46px] leading-[.85] wide:text-[60px]">{s.title}</h2>
+                <span class="text-[17px] text-mute">{s.english}</span>
+              </div>
+              <div class="grid gap-3.5 @min-[34rem]:grid-cols-2">
+                {s.cards.map((card) => <DishCard dish={card.dish} wide={card.wide} />)}
+              </div>
+            </section>
+          ))}
+        </div>
+        <CartPanel dishes={dishes} client:visible />
+      </div>
+      <!-- client:load because the bar renders nothing until the saved cart is read, so there is nothing to see it by -->
+      <CartBar dishes={dishes} client:load />
+    </Fragment>
+  ) : (
+    <p class="mx-auto max-w-[1440px] px-5 py-[60px] text-lg wide:px-10">{failed ? 'We could not load the menu. Please refresh in a moment.' : 'The menu is being prepared. Please check back soon.'}</p>
+  )}
+</Base>

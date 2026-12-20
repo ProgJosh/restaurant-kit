@@ -1,0 +1,9 @@
+---
+import Staff from '../../layouts/Staff.astro';
+import OrdersBoard from '../../components/staff/OrdersBoard';
+---
+<Staff title="Staff: orders">
+  <OrdersBoard client:only="react">
+    <p slot="fallback" class="p-8">Loading orders…</p>
+  </OrdersBoard>
+</Staff>

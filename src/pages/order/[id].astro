@@ -1,0 +1,122 @@
+---
+import Base from '../../layouts/Base.astro';
+import { env } from 'cloudflare:workers';
+import { drizzle } from 'drizzle-orm/d1';
+import { eq, inArray } from 'drizzle-orm';
+import * as s from '../../db/schema';
+import { branches } from '../../lib/branches';
+import { peso } from '../../lib/orders';
+import { clock, ESTIMATE, tracking } from '../../lib/tracking';
+
+export const prerender = false;
+
+const db = drizzle(env.DB, { schema: s });
+const id = Astro.params.id!;
+const [found, items] = await db.batch([
+  db.select().from(s.orders).where(eq(s.orders.id, id)),
+  db.select().from(s.orderItems).where(eq(s.orderItems.orderId, id)).limit(40),
+]);
+const order = found[0];
+if (!order) Astro.response.status = 404;
+Astro.response.headers.set('cache-control', 'no-store');
+
+const dishes = order && items.length ? await db.select().from(s.dishes).where(inArray(s.dishes.id, items.map((i) => i.dishId))).limit(40) : [];
+// In the same order as the list beside them
+const photos = items.flatMap((i) => dishes.find((d) => d.id === i.dishId && d.image) ?? []).slice(0, 3);
+
+const now = Math.floor(Date.now() / 1000);
+const view = order && tracking(order, now);
+const delivery = order?.type === 'delivery';
+const branch = branches.find((b) => b.id === order?.branchId) ?? branches[0]!;
+// Additions are taken until shortly before the food leaves the kitchen
+const deadline = order ? order.createdAt + ((delivery ? ESTIMATE.rider : ESTIMATE.pickup) - 5) * 60 : 0;
+const canAdd = (order?.status === 'new' || order?.status === 'cooking') && now < deadline;
+const bar = { done: 'bg-ink', current: 'bg-salt', next: 'bg-[#C9820A]' };
+---
+<Base title={order ? `Order DL-${order.number} | Dulang` : 'Order not found | Dulang'} noindex>
+  {!order || !view ? (
+    <section class="mx-auto max-w-[1440px] px-5 pb-[104px] pt-[60px] wide:px-10">
+      <h1 class="display mb-8 text-[64px] wide:text-[92px]">We can’t find that order</h1>
+      <p class="text-lg">Check that the whole link was copied, or call the branch.</p>
+      <a href={`tel:${branch.phone.replaceAll(' ', '')}`} class="mt-4 inline-block py-2.5 text-lg font-bold underline">{branch.name}, {branch.phone}</a>
+    </section>
+  ) : (
+    <Fragment>
+      <section class="bg-yolk text-ink" data-order={id} data-status={order.status}>
+        <div class="mx-auto max-w-[1440px] px-5 py-[60px] wide:px-10 wide:pb-14 wide:pt-12">
+          <p class="mb-[18px] text-lg font-semibold">Order DL-{order.number} for {order.customer}</p>
+          <h1 class="display text-balance text-[78px] wide:text-[clamp(78px,10.4vw,150px)] wide:leading-[.82]">{view.headline}</h1>
+          {view.steps.length > 0 && (
+            <ol class:list={['mt-14 grid gap-2', delivery ? 'wide:grid-cols-4' : 'wide:grid-cols-3']}>
+              {view.steps.map((step) => (
+                <li aria-current={step.state === 'current' ? 'step' : undefined} class="flex flex-col gap-1.5 text-lg">
+                  <span class={`mb-2 h-3 rounded-md ${bar[step.state]}`}></span>
+                  <strong class="text-[21px]">{step.label}</strong>
+                  <span>{step.time}<span class="sr-only">{step.state === 'done' ? ' (done)' : step.state === 'next' ? ' (not yet)' : ' (now)'}</span></span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </section>
+
+      <section class="mx-auto max-w-[1440px] px-5 py-[60px] wide:px-10 wide:pb-24 wide:pt-16">
+        <div class:list={['grid items-start gap-14', photos.length > 0 && 'wide:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]']}>
+          {photos.length > 0 && (
+            <div class:list={['grid overflow-hidden rounded-panel', ['grid-cols-1', 'grid-cols-2', 'grid-cols-3'][photos.length - 1]]}>
+              {photos.map((d) => <img src={`/images/${d.image}`} alt={d.name} class:list={['w-full object-cover', photos.length === 3 ? 'aspect-[3/5]' : 'aspect-[4/5]']} />)}
+            </div>
+          )}
+          <div class="flex flex-col gap-7 text-lg leading-normal">
+            <div>
+              <h2 class="mb-2.5 text-[22px] font-bold">{order.status === 'done' || order.status === 'cancelled' ? 'What you ordered' : 'What’s coming'}</h2>
+              {items.map((i) => <p class="flex justify-between gap-4 border-b border-line py-3"><span>{i.qty} {i.name}</span><span>{peso(i.price * i.qty)}</span></p>)}
+              {delivery && <p class="flex justify-between gap-4 border-b border-line py-3"><span>Delivery</span><span>{peso(order.deliveryFee)}</span></p>}
+              {order.status !== 'cancelled' && (
+                <Fragment>
+                  <p class="flex justify-between gap-4 py-3.5 text-[22px] font-extrabold">
+                    <span>{order.status === 'done' ? 'Paid in cash' : delivery ? 'Pay the rider in cash' : 'Pay at the counter in cash'}</span><span>{peso(order.total)}</span>
+                  </p>
+                  {order.status !== 'done' && (
+                    <p class="text-mute">
+                      {order.cashBill === null ? 'Please have the exact amount ready.' : delivery ? `Your rider will carry change for ${peso(order.cashBill)}.` : `We will have change for ${peso(order.cashBill)} ready.`}
+                    </p>
+                  )}
+                </Fragment>
+              )}
+            </div>
+            <div>
+              <h2 class="mb-1.5 text-[22px] font-bold">{canAdd ? 'Forgot something?' : 'Need help?'}</h2>
+              <p class="mb-4">
+                {canAdd ? `Call the branch before ${clock(deadline)} and they can still add to it.` : 'Call the branch about this order.'}
+                {order.status === 'new' && ' To cancel, call before the kitchen accepts it.'}
+              </p>
+              <a href={`tel:${branch.phone.replaceAll(' ', '')}`} class="inline-flex min-h-[52px] items-center rounded-control bg-leaf px-6 text-[17px] font-bold text-capiz">
+                Call {branch.name}, {branch.phone.slice(-9)}
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </Fragment>
+  )}
+</Base>
+
+<script>
+  // Asks every 20 seconds and reloads when the status moves. Stops when the order is finished, waits while the tab is hidden.
+  const { order, status } = document.querySelector<HTMLElement>('[data-order]')?.dataset ?? {};
+  if (order && status !== 'done' && status !== 'cancelled') {
+    let timer: number | undefined;
+    const check = async () => {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      const response = await fetch(`/api/orders/${order}`).catch(() => null);
+      const latest = response?.ok ? ((await response.json()) as { status: string }) : null;
+      if (latest && latest.status !== status) return window.location.reload();
+      window.clearTimeout(timer); // another check may have started while this one waited
+      timer = window.setTimeout(check, 20_000);
+    };
+    document.addEventListener('visibilitychange', check);
+    timer = window.setTimeout(check, 20_000);
+  }
+</script>

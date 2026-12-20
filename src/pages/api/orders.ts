@@ -1,0 +1,56 @@
+import type { APIRoute } from 'astro';
+import { env } from 'cloudflare:workers';
+import { drizzle } from 'drizzle-orm/d1';
+import { eq, inArray, sql } from 'drizzle-orm';
+import { z } from 'zod';
+import * as s from '../../db/schema';
+import { totals } from '../../lib/orders';
+
+export const prerender = false;
+
+// Messages are shown to the customer as they are
+const text = (min: number, max: number, message: string) => z.string({ message }).trim().min(min, message).max(max, message);
+
+const Body = z.object({
+  branchId: z.string(),
+  type: z.enum(['delivery', 'pickup']),
+  customer: text(2, 80, 'Tell us your name'),
+  mobile: z.string().regex(/^09\d{9}$/, 'Enter a mobile number like 0917 555 0134'),
+  address: z.object({
+    street: text(3, 120, 'Enter your house number and street'),
+    barangay: text(2, 80, 'Enter your barangay'),
+    city: text(2, 80, 'Enter your city'),
+    landmark: text(0, 160, 'Keep the landmark under 160 characters'),
+  }).nullable(),
+  cashBill: z.number().int().positive().nullable(),
+  items: z.array(z.object({ id: z.string(), qty: z.number().int().min(1).max(30) })).min(1).max(40),
+}).refine((b) => b.type === 'pickup' || b.address, { message: 'Delivery needs an address' });
+
+const json = (data: unknown, status = 200) => Response.json(data, { status });
+
+export const POST: APIRoute = async ({ request }) => {
+  const parsed = Body.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return json({ error: parsed.error.issues[0]?.message }, 400);
+  const b = parsed.data;
+  const db = drizzle(env.DB, { schema: s });
+
+  const [branch] = await db.select().from(s.branches).where(eq(s.branches.id, b.branchId));
+  if (!branch?.acceptingOrders) return json({ error: 'This branch is not taking online orders right now' }, 409);
+
+  // Prices always come from the database, never from the browser.
+  const found = await db.select().from(s.dishes).where(inArray(s.dishes.id, b.items.map((i) => i.id)));
+  const lines = b.items.map((i) => ({ dish: found.find((d) => d.id === i.id), qty: i.qty }));
+  const gone = lines.find((l) => !l.dish || l.dish.soldOut);
+  if (gone) return json({ error: `${gone.dish?.name ?? 'A dish'} is sold out` }, 409);
+
+  const t = totals(lines.map((l) => ({ price: l.dish!.price, qty: l.qty })), b.type);
+  if (b.cashBill !== null && b.cashBill < t.total) return json({ error: 'That bill is smaller than the total' }, 400);
+
+  const id = crypto.randomUUID();
+  await db.batch([
+    db.insert(s.orders).values({ id, branchId: b.branchId, type: b.type, customer: b.customer, mobile: b.mobile, address: b.address, cashBill: b.cashBill, ...t,
+      number: sql`(select coalesce(max(number), 2000) + 1 from orders)` }),
+    db.insert(s.orderItems).values(lines.map((l) => ({ orderId: id, dishId: l.dish!.id, name: l.dish!.name, price: l.dish!.price, qty: l.qty }))),
+  ]);
+  return json({ id }, 201);
+};

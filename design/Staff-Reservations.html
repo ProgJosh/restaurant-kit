@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Staff: reservations</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..800&family=Anybody:wdth,wght@50..150,100..900&display=swap">
+<style>
+body{margin:0;background:#EEF1EA}
+a{color:#10241A}a:hover{color:#1B5433}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #F4A51C;outline-offset:3px}
+.only-s{display:none !important}
+[data-scroll]{scrollbar-width:none}[data-scroll]::-webkit-scrollbar{display:none}
+@media (max-width:860px){.shell{flex-direction:column !important;min-height:0 !important}.bar{width:100% !important;flex-direction:row !important;flex-wrap:wrap;gap:4px 12px !important;padding:14px 16px !important}.bar nav{flex-direction:row !important;flex-wrap:wrap}.bar .foot{display:none !important}.mainp{padding:20px 16px 40px !important}.kan{grid-template-columns:repeat(4,290px) !important}}
+@media (max-width:860px){
+.only-l{display:none !important}.only-s{display:flex !important}
+.pad{padding-left:20px !important;padding-right:20px !important}
+.h0{font-size:78px !important;white-space:normal !important;line-height:.86 !important}.h1{font-size:64px !important}.h2{font-size:46px !important}
+.stack{grid-template-columns:minmax(0,1fr) !important}
+.two{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+.three{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+.sec{padding-top:60px !important;padding-bottom:60px !important}
+.tbl{width:940px !important}.side{position:static !important}
+.spn{grid-column:auto !important}.full{grid-column:1/-1 !important}
+.rowd{flex-direction:column !important}.fw{width:100% !important}
+.brc{padding:24px 22px !important}.brc dl{column-gap:16px !important}
+.rail{flex-direction:row !important;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+
+<div style="font-family:'Albert Sans',Helvetica,Arial,sans-serif;color:#10241A;background:#EEF1EA;-webkit-font-smoothing:antialiased">
+<div class="shell" style="display:flex;min-height:880px">
+<aside class="bar" style="width:220px;flex:none;box-sizing:border-box;background:#0F3B22;color:#EEF1EA;padding:26px 16px 20px;display:flex;flex-direction:column;gap:28px"><span style="padding:0 14px"><span style="font-family:Anybody,Impact,'Arial Narrow Bold',sans-serif;font-stretch:70%;font-weight:900;font-size:34px;line-height:.8;letter-spacing:-.01em;color:#EEF1EA">Dulang</span></span>
+<nav aria-label="Staff" style="display:flex;flex-direction:column;gap:4px">
+<a href="Staff-Today.html" style="display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 14px;border-radius:10px;text-decoration:none;font-size:16px;font-weight:600;gap:10px;background:transparent;color:#EEF1EA"><span>Today</span></a>
+<a href="Staff-Orders.html" style="display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 14px;border-radius:10px;text-decoration:none;font-size:16px;font-weight:600;gap:10px;background:transparent;color:#EEF1EA"><span>Orders</span><span style="background:#F4A51C;color:#10241A;font-size:14px;font-weight:800;min-width:24px;height:24px;border-radius:12px;display:flex;align-items:center;justify-content:center">3</span></a>
+<a href="Staff-Reservations.html" style="display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 14px;border-radius:10px;text-decoration:none;font-size:16px;font-weight:600;gap:10px;background:#1B5433;color:#EEF1EA"><span>Reservations</span><span style="background:#F4A51C;color:#10241A;font-size:14px;font-weight:800;min-width:24px;height:24px;border-radius:12px;display:flex;align-items:center;justify-content:center">3</span></a>
+<a href="Staff-Menu.html" style="display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 14px;border-radius:10px;text-decoration:none;font-size:16px;font-weight:600;gap:10px;background:transparent;color:#EEF1EA"><span>Menu</span></a></nav>
+<div class="foot" style="margin-top:auto;padding:0 14px;font-size:15px;line-height:1.5"><strong>Jen Abad</strong><br>Shift lead, Kapitolyo</div></aside>
+<main class="mainp" style="flex:1;min-width:0;padding:28px 32px 48px;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-bottom:24px">
+<div>
+<h1 style="font-family:Anybody,Impact,'Arial Narrow Bold',sans-serif;font-stretch:70%;font-weight:900;margin:0;font-size:46px;line-height:.9">Reservations</h1><p style="margin:8px 0 0;font-size:16px;color:#4A5C51">Saturday, 19 December, dinner</p></div>
+<div style="display:flex;gap:8px">
+<button style="min-height:48px;padding:0 18px;border:1.5px solid #7B8A7F;border-radius:10px;background:#FBFCF9;font-size:16px;font-weight:700;cursor:pointer">Change day</button>
+<button style="min-height:48px;padding:0 18px;border:0;border-radius:10px;background:#F4A51C;font-size:16px;font-weight:700;cursor:pointer">Add a walk-in</button></div></div>
+<div class="stack" style="display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start">
+<section style="background:#FBFCF9;border-radius:14px;padding:22px 24px">
+<div data-scroll="" style="overflow-x:auto">
+<div style="min-width:700px">
+<div style="display:grid;grid-template-columns:110px 1fr;align-items:end;padding-bottom:8px"><span style="font-size:15px;color:#4A5C51">Table</span>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));font-size:15px;color:#4A5C51"><span>5 pm</span><span>6 pm</span><span>7 pm</span><span>8 pm</span><span>9 pm</span></div></div>
+<div style="position:relative">
+<div style="display:grid;grid-template-columns:110px 1fr;border-top:1px solid #C6CFC4;min-height:64px;align-items:stretch"><span style="display:flex;flex-direction:column;justify-content:center;font-size:17px;font-weight:700;line-height:1.25">T1<span style="font-size:15px;font-weight:500;color:#4A5C51">2 seats</span></span>
+<div style="position:relative;background:repeating-linear-gradient(90deg,#C6CFC4 0 1px,transparent 1px 20%)">
+<div style="position:absolute;top:6px;bottom:6px;left:8.000000000000007%;width:calc(28% - 4px);background:#1B5433;color:#fff;border:1.5px solid #1B5433;border-radius:8px;box-sizing:border-box;padding:5px 10px;font-size:15px;line-height:1.3;overflow:hidden;white-space:nowrap"><strong>Walk-in</strong><br>2 guests, 5:24</div>
+<div style="position:absolute;top:6px;bottom:6px;left:80%;width:calc(20% - 4px);background:#FCE8B8;color:#10241A;border:1.5px dashed #10241A;border-radius:8px;box-sizing:border-box;padding:5px 10px;font-size:15px;line-height:1.3;overflow:hidden;white-space:nowrap"><strong>Noel Garcia</strong><br>2 guests, 9:00</div></div></div>
+<div style="display:grid;grid-template-columns:110px 1fr;border-top:1px solid #C6CFC4;min-height:64px;align-items:stretch"><span style="display:flex;flex-direction:column;justify-content:center;font-size:17px;font-weight:700;line-height:1.25">T2<span style="font-size:15px;font-weight:500;color:#4A5C51">2 seats</span></span>
+<div style="position:relative;background:repeating-linear-gradient(90deg,#C6CFC4 0 1px,transparent 1px 20%)">
+<div style="position:absolute;top:6px;bottom:6px;left:20%;width:calc(30% - 4px);background:#1B5433;color:#fff;border:1.5px solid #1B5433;border-radius:8px;box-sizing:border-box;padding:5px 10px;font-size:15px;line-height:1.3;overflow:hidden;white-space:nowrap"><strong>Ivy Cheng</strong><br>2 guests, 6:00</div>
+<div style="position:absolute;top:6px;bottom:6px;left:60%;width:calc(30% - 4px);background:#CFE0CF;color:#10241A;border:1.5px solid #1B5433;border-radius:8px;box-sizing:border-box;padding:5px 10px;font-size:15px;line-height:1.3;overflow:hidden;white-space:nowrap"><strong>Marco Dee</strong><br>2 guests, 8:00</div></div></div>
+<div style="display:grid;grid-template-columns:110px 1fr;border-top:1px solid #C6CFC4;min-height:64px;align-items:stretch"><span style="display:flex;flex-direction:column;justify-content:center;font-size:17px;font-weight:700;line-height:1.25">T3<span style="font-size:15px;font-weight:500;color:#4A5C51">4 seats</span></span>
+<div style="position:relative;background:repeating-linear-gradient(90deg,#C6CFC4 0 1px,transparent 1px 20%)">
+<div style="position:absolute;top:6px;bottom:6px;left:10%;width:calc(35% - 4px);background:#1B5433;color:#fff;border:1.5px solid #1B5433;border-radius:8px;box-sizing:border-box;padding:5px 10px;font-size:15px;line-height:1.3;overflow:hidden;white-space:nowrap"><strong>Dr. Sison</strong><br>4 guests, 5:30</div>
+<div style="position:absolute;top:6px;bottom:6px;left:50%;width:calc(35% - 4px);background:#CFE0CF;color:#10241A;border:1.5px solid #1B5433;border-radius:8px;box-sizing:border-box;padding:5px 10px;font-size:15px;line-height:1.3;overflow:hidden;white-space:nowrap"><strong>Team Ortega</strong><br>4 guests, 7:30</div></div></div>
+<div style="display:grid;grid-template-columns:110px 1fr;border-top:1px solid #C6CFC4;min-height:64px;align-items:stretch"><span style="display:flex;flex-direction:column;justify-content:center;font-size:17px;font-weight:700;line-height:1.25">T4<span style="font-size:15px;font-weight:500;color:#4A5C51">4 seats</span></span>
+<div style="position:relative;background:repeating-linear-gradient(90deg,#C6CFC4 0 1px,transparent 1px 20%)">
+<div style="position:absolute;top:6px;bottom:6px;left:30%;width:calc(35% - 4px);background:#1B5433;color:#fff;border:1.5px solid #1B5433;border-radius:8px;box-sizing:border-box;padding:5px 10px;font-size:15px;line-height:1.3;overflow:hidden;white-space:nowrap"><strong>Mendoza</strong><br>3 guests, 6:30</div>
+<div style="position:absolute;top:6px;bottom:6px;left:70%;width:calc(30% - 4px);background:#FCE8B8;color:#10241A;border:1.5px dashed #10241A;border-radius:8px;box-sizing:border-box;padding:5px 10px;font-size:15px;line-height:1.3;overflow:hidden;white-space:nowrap"><strong>Andrea Lim</strong><br>4 guests, 8:30</div></div></div>
+<div style="display:grid;grid-template-columns:110px 1fr;border-top:1px solid #C6CFC4;min-height:64px;align-items:stretch"><span style="display:flex;flex-direction:column;justify-content:center;font-size:17px;font-weight:700;line-height:1.25">T5<span style="font-size:15px;font-weight:500;color:#4A5C51">4 seats</span></span>
+<div style="position:relative;background:repeating-linear-gradient(90deg,#C6CFC4 0 1px,transparent 1px 20%)">
+<div style="position:absolute;top:6px;bottom:6px;left:40%;width:calc(35% - 4px);background:#CFE0CF;color:#10241A;border:1.5px solid #1B5433;border-radius:8px;box-sizing:border-box;padding:5px 10px;font-size:15px;line-height:1.3;overflow:hidden;white-space:nowrap"><strong>Joy Salazar</strong><br>4 guests, 7:00</div>
+<div style="position:absolute;top:6px;bottom:6px;left:80%;width:calc(20% - 4px);background:#CFE0CF;color:#10241A;border:1.5px solid #1B5433;border-radius:8px;box-sizing:border-box;padding:5px 10px;font-size:15px;line-height:1.3;overflow:hidden;white-space:nowrap"><strong>Ben Yap</strong><br>3 guests, 9:00</div></div></div>
+<div style="display:grid;grid-template-columns:110px 1fr;border-top:1px solid #C6CFC4;min-height:64px;align-items:stretch"><span style="display:flex;flex-direction:column;justify-content:center;font-size:17px;font-weight:700;line-height:1.25">T6<span style="font-size:15px;font-weight:500;color:#4A5C51">6 seats</span></span>
+<div style="position:relative;background:repeating-linear-gradient(90deg,#C6CFC4 0 1px,transparent 1px 20%)">
+<div style="position:absolute;top:6px;bottom:6px;left:10%;width:calc(40% - 4px);background:#1B5433;color:#fff;border:1.5px solid #1B5433;border-radius:8px;box-sizing:border-box;padding:5px 10px;font-size:15px;line-height:1.3;overflow:hidden;white-space:nowrap"><strong>Villanueva</strong><br>6 guests, 5:30</div>
+<div style="position:absolute;top:6px;bottom:6px;left:60%;width:calc(40% - 4px);background:#CFE0CF;color:#10241A;border:1.5px solid #1B5433;border-radius:8px;box-sizing:border-box;padding:5px 10px;font-size:15px;line-height:1.3;overflow:hidden;white-space:nowrap"><strong>Aquino</strong><br>5 guests, 8:00</div></div></div>
+<div style="display:grid;grid-template-columns:110px 1fr;border-top:1px solid #C6CFC4;min-height:64px;align-items:stretch"><span style="display:flex;flex-direction:column;justify-content:center;font-size:17px;font-weight:700;line-height:1.25">T7<span style="font-size:15px;font-weight:500;color:#4A5C51">6 seats</span></span>
+<div style="position:relative;background:repeating-linear-gradient(90deg,#C6CFC4 0 1px,transparent 1px 20%)">
+<div style="position:absolute;top:6px;bottom:6px;left:40%;width:calc(40% - 4px);background:#CFE0CF;color:#10241A;border:1.5px solid #1B5433;border-radius:8px;box-sizing:border-box;padding:5px 10px;font-size:15px;line-height:1.3;overflow:hidden;white-space:nowrap"><strong>Nadine Cruz</strong><br>6 guests, 7:00</div></div></div>
+<div style="display:grid;grid-template-columns:110px 1fr;border-top:1px solid #C6CFC4;min-height:64px;align-items:stretch"><span style="display:flex;flex-direction:column;justify-content:center;font-size:17px;font-weight:700;line-height:1.25">T8<span style="font-size:15px;font-weight:500;color:#4A5C51">8 seats</span></span>
+<div style="position:relative;background:repeating-linear-gradient(90deg,#C6CFC4 0 1px,transparent 1px 20%)">
+<div style="position:absolute;top:6px;bottom:6px;left:20%;width:calc(40% - 4px);background:#1B5433;color:#fff;border:1.5px solid #1B5433;border-radius:8px;box-sizing:border-box;padding:5px 10px;font-size:15px;line-height:1.3;overflow:hidden;white-space:nowrap"><strong>Santiago</strong><br>7 guests, 6:00</div>
+<div style="position:absolute;top:6px;bottom:6px;left:65%;width:calc(35% - 4px);background:#FCE8B8;color:#10241A;border:1.5px dashed #10241A;border-radius:8px;box-sizing:border-box;padding:5px 10px;font-size:15px;line-height:1.3;overflow:hidden;white-space:nowrap"><strong>Lola Nena, 80th</strong><br>8 guests, 8:15</div></div></div>
+<div style="display:grid;grid-template-columns:110px 1fr;border-top:1px solid #C6CFC4;min-height:64px;align-items:stretch"><span style="display:flex;flex-direction:column;justify-content:center;font-size:17px;font-weight:700;line-height:1.25">Long table<span style="font-size:15px;font-weight:500;color:#4A5C51">12 seats</span></span>
+<div style="position:relative;background:repeating-linear-gradient(90deg,#C6CFC4 0 1px,transparent 1px 20%)">
+<div style="position:absolute;top:6px;bottom:6px;left:50%;width:calc(50% - 4px);background:#CFE0CF;color:#10241A;border:1.5px solid #1B5433;border-radius:8px;box-sizing:border-box;padding:5px 10px;font-size:15px;line-height:1.3;overflow:hidden;white-space:nowrap"><strong>Bayani Corp</strong><br>12 guests, 7:30</div></div></div><span aria-hidden="true" style="position:absolute;top:0;bottom:0;left:calc(110px + (100% - 110px) * .36);border-left:2px solid #C4164F"></span></div>
+<div style="display:flex;flex-wrap:wrap;gap:20px;padding-top:16px;font-size:15px;color:#4A5C51"><span style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:18px;border-radius:5px;background:#1B5433"></span>Seated</span><span style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:18px;border-radius:5px;background:#CFE0CF;border:1.5px solid #1B5433;box-sizing:border-box"></span>Confirmed</span><span style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:18px;border-radius:5px;background:#FCE8B8;border:1.5px dashed #10241A;box-sizing:border-box"></span>Waiting for your reply</span><span style="display:flex;align-items:center;gap:8px"><span style="width:2px;height:18px;background:#C4164F"></span>Now, 6:48 pm</span></div></div></div></section>
+<section style="background:#C4164F;color:#fff;border-radius:14px;padding:22px 22px 10px">
+<h2 style="margin:0;font-size:20px;font-weight:700;padding-bottom:10px">3 requests to answer</h2>
+<div style="padding:16px 0;border-top:1px solid rgba(255,255,255,.4);display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.45"><span><strong style="display:block;font-size:18px">Andrea Lim, 4 guests</strong>8:30 pm, T4<br>Birthday, bringing a cake</span>
+<div style="display:flex;gap:8px">
+<button style="flex:1;min-height:46px;border:0;border-radius:10px;background:#fff;color:#10241A;font-weight:700;font-size:16px;cursor:pointer">Confirm</button>
+<button style="flex:1;min-height:46px;border:1.5px solid #fff;border-radius:10px;background:transparent;color:#fff;font-weight:700;font-size:16px;cursor:pointer">Decline</button></div></div>
+<div style="padding:16px 0;border-top:1px solid rgba(255,255,255,.4);display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.45"><span><strong style="display:block;font-size:18px">Lola Nena’s 80th, 8 guests</strong>8:15 pm, T8<br>One wheelchair, two high chairs</span>
+<div style="display:flex;gap:8px">
+<button style="flex:1;min-height:46px;border:0;border-radius:10px;background:#fff;color:#10241A;font-weight:700;font-size:16px;cursor:pointer">Confirm</button>
+<button style="flex:1;min-height:46px;border:1.5px solid #fff;border-radius:10px;background:transparent;color:#fff;font-weight:700;font-size:16px;cursor:pointer">Decline</button></div></div>
+<div style="padding:16px 0;border-top:1px solid rgba(255,255,255,.4);display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.45"><span><strong style="display:block;font-size:18px">Noel Garcia, 2 guests</strong>9:00 pm, T1<br>No requests</span>
+<div style="display:flex;gap:8px">
+<button style="flex:1;min-height:46px;border:0;border-radius:10px;background:#fff;color:#10241A;font-weight:700;font-size:16px;cursor:pointer">Confirm</button>
+<button style="flex:1;min-height:46px;border:1.5px solid #fff;border-radius:10px;background:transparent;color:#fff;font-weight:700;font-size:16px;cursor:pointer">Decline</button></div></div></section></div></main></div></div>
+
+</body>
+</html>

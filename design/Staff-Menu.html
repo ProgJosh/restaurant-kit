@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Staff: menu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..800&family=Anybody:wdth,wght@50..150,100..900&display=swap">
+<style>
+body{margin:0;background:#EEF1EA}
+a{color:#10241A}a:hover{color:#1B5433}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #F4A51C;outline-offset:3px}
+.only-s{display:none !important}
+[data-scroll]{scrollbar-width:none}[data-scroll]::-webkit-scrollbar{display:none}
+@media (max-width:860px){.shell{flex-direction:column !important;min-height:0 !important}.bar{width:100% !important;flex-direction:row !important;flex-wrap:wrap;gap:4px 12px !important;padding:14px 16px !important}.bar nav{flex-direction:row !important;flex-wrap:wrap}.bar .foot{display:none !important}.mainp{padding:20px 16px 40px !important}.kan{grid-template-columns:repeat(4,290px) !important}}
+@media (max-width:860px){
+.only-l{display:none !important}.only-s{display:flex !important}
+.pad{padding-left:20px !important;padding-right:20px !important}
+.h0{font-size:78px !important;white-space:normal !important;line-height:.86 !important}.h1{font-size:64px !important}.h2{font-size:46px !important}
+.stack{grid-template-columns:minmax(0,1fr) !important}
+.two{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+.three{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+.sec{padding-top:60px !important;padding-bottom:60px !important}
+.tbl{width:940px !important}.side{position:static !important}
+.spn{grid-column:auto !important}.full{grid-column:1/-1 !important}
+.rowd{flex-direction:column !important}.fw{width:100% !important}
+.brc{padding:24px 22px !important}.brc dl{column-gap:16px !important}
+.rail{flex-direction:row !important;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+
+<div style="font-family:'Albert Sans',Helvetica,Arial,sans-serif;color:#10241A;background:#EEF1EA;-webkit-font-smoothing:antialiased">
+<div class="shell" style="display:flex;min-height:880px">
+<aside class="bar" style="width:220px;flex:none;box-sizing:border-box;background:#0F3B22;color:#EEF1EA;padding:26px 16px 20px;display:flex;flex-direction:column;gap:28px"><span style="padding:0 14px"><span style="font-family:Anybody,Impact,'Arial Narrow Bold',sans-serif;font-stretch:70%;font-weight:900;font-size:34px;line-height:.8;letter-spacing:-.01em;color:#EEF1EA">Dulang</span></span>
+<nav aria-label="Staff" style="display:flex;flex-direction:column;gap:4px">
+<a href="Staff-Today.html" style="display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 14px;border-radius:10px;text-decoration:none;font-size:16px;font-weight:600;gap:10px;background:transparent;color:#EEF1EA"><span>Today</span></a>
+<a href="Staff-Orders.html" style="display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 14px;border-radius:10px;text-decoration:none;font-size:16px;font-weight:600;gap:10px;background:transparent;color:#EEF1EA"><span>Orders</span><span style="background:#F4A51C;color:#10241A;font-size:14px;font-weight:800;min-width:24px;height:24px;border-radius:12px;display:flex;align-items:center;justify-content:center">3</span></a>
+<a href="Staff-Reservations.html" style="display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 14px;border-radius:10px;text-decoration:none;font-size:16px;font-weight:600;gap:10px;background:transparent;color:#EEF1EA"><span>Reservations</span><span style="background:#F4A51C;color:#10241A;font-size:14px;font-weight:800;min-width:24px;height:24px;border-radius:12px;display:flex;align-items:center;justify-content:center">3</span></a>
+<a href="Staff-Menu.html" style="display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 14px;border-radius:10px;text-decoration:none;font-size:16px;font-weight:600;gap:10px;background:#1B5433;color:#EEF1EA"><span>Menu</span></a></nav>
+<div class="foot" style="margin-top:auto;padding:0 14px;font-size:15px;line-height:1.5"><strong>Jen Abad</strong><br>Shift lead, Kapitolyo</div></aside>
+<main class="mainp" style="flex:1;min-width:0;padding:28px 32px 48px;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-bottom:24px">
+<div>
+<h1 style="font-family:Anybody,Impact,'Arial Narrow Bold',sans-serif;font-stretch:70%;font-weight:900;margin:0;font-size:46px;line-height:.9">Menu</h1><p style="margin:8px 0 0;font-size:16px;color:#4A5C51">13 dishes, changes go live as soon as you save</p></div>
+<button style="min-height:48px;padding:0 20px;border:0;border-radius:10px;background:#F4A51C;font-size:16px;font-weight:700;cursor:pointer">Add a dish</button></div>
+<div class="stack" style="display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start">
+<section style="background:#FBFCF9;border-radius:14px;padding:22px 24px;padding-bottom:8px">
+<div data-scroll="" style="overflow-x:auto">
+<table class="t" style="width:100%;min-width:640px;border-collapse:separate;border-spacing:0;font-size:16px">
+<thead>
+<tr><th scope="col" style="width:46%;padding:0 12px 10px 0;font-size:15px;font-weight:600;color:#4A5C51;text-align:left;border-bottom:1px solid #C6CFC4">Dish</th><th scope="col" style="width:20%;padding:0 12px 10px 0;font-size:15px;font-weight:600;color:#4A5C51;text-align:left;border-bottom:1px solid #C6CFC4">Section</th><th scope="col" style="width:14%;padding:0 12px 10px 0;font-size:15px;font-weight:600;color:#4A5C51;text-align:right;border-bottom:1px solid #C6CFC4">Price</th><th scope="col" style="width:20%;padding:0 12px 10px 0;font-size:15px;font-weight:600;color:#4A5C51;text-align:right;border-bottom:1px solid #C6CFC4">Online</th></tr></thead>
+<tbody data-as="r">
+<tr><th scope="row" style="padding:0;text-align:left;border-bottom:1px solid #C6CFC4;background:transparent">
+<button style="display:flex;align-items:center;gap:14px;width:100%;padding:9px 12px 9px 8px;border:0;background:none;text-align:left;font-size:17px;font-weight:700;cursor:pointer">
+<img src="../public/images/sinigang.jpg" alt="" style="width:50px;height:50px;border-radius:8px;object-fit:cover;flex:none"><span>Sinigang na liempo</span></button></th><td style="padding:9px 12px 9px 0;border-bottom:1px solid #C6CFC4;background:transparent;color:#4A5C51">Sabaw</td><td style="padding:9px 12px 9px 0;text-align:right;border-bottom:1px solid #C6CFC4;background:transparent;font-weight:600">₱465</td><td style="padding:9px 8px 9px 0;border-bottom:1px solid #C6CFC4;background:transparent">
+<button aria-pressed="" aria-label="Sinigang na liempo, on sale" style="margin-left:auto;display:flex;align-items:center;gap:10px;min-height:44px;border:0;background:none;font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap"><span>On sale</span><span style="width:40px;height:24px;border-radius:12px;background:#1B5433;position:relative;display:block"><span style="position:absolute;top:3px;left:19px;width:18px;height:18px;border-radius:9px;background:#fff"></span></span></button></td></tr>
+<tr><th scope="row" style="padding:0;text-align:left;border-bottom:1px solid #C6CFC4;background:#E1E7DD">
+<button aria-pressed="" style="display:flex;align-items:center;gap:14px;width:100%;padding:9px 12px 9px 8px;border:0;background:none;text-align:left;font-size:17px;font-weight:700;cursor:pointer">
+<img src="../public/images/karekare.jpg" alt="" style="width:50px;height:50px;border-radius:8px;object-fit:cover;flex:none"><span>Kare-kare</span></button></th><td style="padding:9px 12px 9px 0;border-bottom:1px solid #C6CFC4;background:#E1E7DD;color:#4A5C51">Ulam</td><td style="padding:9px 12px 9px 0;text-align:right;border-bottom:1px solid #C6CFC4;background:#E1E7DD;font-weight:600">₱620</td><td style="padding:9px 8px 9px 0;border-bottom:1px solid #C6CFC4;background:#E1E7DD">
+<button aria-pressed="" aria-label="Kare-kare, on sale" style="margin-left:auto;display:flex;align-items:center;gap:10px;min-height:44px;border:0;background:none;font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap"><span>On sale</span><span style="width:40px;height:24px;border-radius:12px;background:#1B5433;position:relative;display:block"><span style="position:absolute;top:3px;left:19px;width:18px;height:18px;border-radius:9px;background:#fff"></span></span></button></td></tr>
+<tr><th scope="row" style="padding:0;text-align:left;border-bottom:1px solid #C6CFC4;background:transparent">
+<button style="display:flex;align-items:center;gap:14px;width:100%;padding:9px 12px 9px 8px;border:0;background:none;text-align:left;font-size:17px;font-weight:700;cursor:pointer">
+<img src="../public/images/belly.jpg" alt="" style="width:50px;height:50px;border-radius:8px;object-fit:cover;flex:none"><span>Lechon belly roll</span></button></th><td style="padding:9px 12px 9px 0;border-bottom:1px solid #C6CFC4;background:transparent;color:#4A5C51">Ulam</td><td style="padding:9px 12px 9px 0;text-align:right;border-bottom:1px solid #C6CFC4;background:transparent;font-weight:600">₱740</td><td style="padding:9px 8px 9px 0;border-bottom:1px solid #C6CFC4;background:transparent">
+<button aria-pressed="" aria-label="Lechon belly roll, on sale" style="margin-left:auto;display:flex;align-items:center;gap:10px;min-height:44px;border:0;background:none;font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap"><span>On sale</span><span style="width:40px;height:24px;border-radius:12px;background:#1B5433;position:relative;display:block"><span style="position:absolute;top:3px;left:19px;width:18px;height:18px;border-radius:9px;background:#fff"></span></span></button></td></tr>
+<tr><th scope="row" style="padding:0;text-align:left;border-bottom:1px solid #C6CFC4;background:transparent">
+<button style="display:flex;align-items:center;gap:14px;width:100%;padding:9px 12px 9px 8px;border:0;background:none;text-align:left;font-size:17px;font-weight:700;cursor:pointer">
+<img src="../public/images/skewers.jpg" alt="" style="width:50px;height:50px;border-radius:8px;object-fit:cover;flex:none"><span>Pork barbecue</span></button></th><td style="padding:9px 12px 9px 0;border-bottom:1px solid #C6CFC4;background:transparent;color:#4A5C51">Inihaw</td><td style="padding:9px 12px 9px 0;text-align:right;border-bottom:1px solid #C6CFC4;background:transparent;font-weight:600">₱320</td><td style="padding:9px 8px 9px 0;border-bottom:1px solid #C6CFC4;background:transparent">
+<button aria-pressed="" aria-label="Pork barbecue, on sale" style="margin-left:auto;display:flex;align-items:center;gap:10px;min-height:44px;border:0;background:none;font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap"><span>On sale</span><span style="width:40px;height:24px;border-radius:12px;background:#1B5433;position:relative;display:block"><span style="position:absolute;top:3px;left:19px;width:18px;height:18px;border-radius:9px;background:#fff"></span></span></button></td></tr>
+<tr><th scope="row" style="padding:0;text-align:left;border-bottom:1px solid #C6CFC4;background:transparent">
+<button style="display:flex;align-items:center;gap:14px;width:100%;padding:9px 12px 9px 8px;border:0;background:none;text-align:left;font-size:17px;font-weight:700;cursor:pointer">
+<img src="../public/images/lumpia.jpg" alt="" style="width:50px;height:50px;border-radius:8px;object-fit:cover;flex:none"><span>Lumpiang prito</span></button></th><td style="padding:9px 12px 9px 0;border-bottom:1px solid #C6CFC4;background:transparent;color:#4A5C51">Pampagana</td><td style="padding:9px 12px 9px 0;text-align:right;border-bottom:1px solid #C6CFC4;background:transparent;font-weight:600">₱240</td><td style="padding:9px 8px 9px 0;border-bottom:1px solid #C6CFC4;background:transparent">
+<button aria-pressed="" aria-label="Lumpiang prito, on sale" style="margin-left:auto;display:flex;align-items:center;gap:10px;min-height:44px;border:0;background:none;font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap"><span>On sale</span><span style="width:40px;height:24px;border-radius:12px;background:#1B5433;position:relative;display:block"><span style="position:absolute;top:3px;left:19px;width:18px;height:18px;border-radius:9px;background:#fff"></span></span></button></td></tr>
+<tr><th scope="row" style="padding:0;text-align:left;border-bottom:1px solid #C6CFC4;background:transparent">
+<button style="display:flex;align-items:center;gap:14px;width:100%;padding:9px 12px 9px 8px;border:0;background:none;text-align:left;font-size:17px;font-weight:700;cursor:pointer">
+<img src="../public/images/itlog.jpg" alt="" style="width:50px;height:50px;border-radius:8px;object-fit:cover;flex:none"><span>Itlog na maalat at kamatis</span></button></th><td style="padding:9px 12px 9px 0;border-bottom:1px solid #C6CFC4;background:transparent;color:#4A5C51">Pampagana</td><td style="padding:9px 12px 9px 0;text-align:right;border-bottom:1px solid #C6CFC4;background:transparent;font-weight:600">₱185</td><td style="padding:9px 8px 9px 0;border-bottom:1px solid #C6CFC4;background:transparent">
+<button aria-label="Itlog na maalat at kamatis, sold out" style="margin-left:auto;display:flex;align-items:center;gap:10px;min-height:44px;border:0;background:none;font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap"><span>Sold out</span><span style="width:40px;height:24px;border-radius:12px;background:#7B8A7F;position:relative;display:block"><span style="position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:9px;background:#fff"></span></span></button></td></tr>
+<tr><th scope="row" style="padding:0;text-align:left;border-bottom:1px solid #C6CFC4;background:transparent">
+<button style="display:flex;align-items:center;gap:14px;width:100%;padding:9px 12px 9px 8px;border:0;background:none;text-align:left;font-size:17px;font-weight:700;cursor:pointer">
+<img src="../public/images/garlicrice.jpg" alt="" style="width:50px;height:50px;border-radius:8px;object-fit:cover;flex:none"><span>Sinangag</span></button></th><td style="padding:9px 12px 9px 0;border-bottom:1px solid #C6CFC4;background:transparent;color:#4A5C51">Kanin</td><td style="padding:9px 12px 9px 0;text-align:right;border-bottom:1px solid #C6CFC4;background:transparent;font-weight:600">₱120</td><td style="padding:9px 8px 9px 0;border-bottom:1px solid #C6CFC4;background:transparent">
+<button aria-pressed="" aria-label="Sinangag, on sale" style="margin-left:auto;display:flex;align-items:center;gap:10px;min-height:44px;border:0;background:none;font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap"><span>On sale</span><span style="width:40px;height:24px;border-radius:12px;background:#1B5433;position:relative;display:block"><span style="position:absolute;top:3px;left:19px;width:18px;height:18px;border-radius:9px;background:#fff"></span></span></button></td></tr>
+<tr><th scope="row" style="padding:0;text-align:left;border-bottom:1px solid #C6CFC4;background:transparent">
+<button style="display:flex;align-items:center;gap:14px;width:100%;padding:9px 12px 9px 8px;border:0;background:none;text-align:left;font-size:17px;font-weight:700;cursor:pointer">
+<img src="../public/images/flan.jpg" alt="" style="width:50px;height:50px;border-radius:8px;object-fit:cover;flex:none"><span>Leche flan</span></button></th><td style="padding:9px 12px 9px 0;border-bottom:1px solid #C6CFC4;background:transparent;color:#4A5C51">Matamis</td><td style="padding:9px 12px 9px 0;text-align:right;border-bottom:1px solid #C6CFC4;background:transparent;font-weight:600">₱195</td><td style="padding:9px 8px 9px 0;border-bottom:1px solid #C6CFC4;background:transparent">
+<button aria-pressed="" aria-label="Leche flan, on sale" style="margin-left:auto;display:flex;align-items:center;gap:10px;min-height:44px;border:0;background:none;font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap"><span>On sale</span><span style="width:40px;height:24px;border-radius:12px;background:#1B5433;position:relative;display:block"><span style="position:absolute;top:3px;left:19px;width:18px;height:18px;border-radius:9px;background:#fff"></span></span></button></td></tr>
+<tr><th scope="row" style="padding:0;text-align:left;border-bottom:1px solid #C6CFC4;background:transparent">
+<button style="display:flex;align-items:center;gap:14px;width:100%;padding:9px 12px 9px 8px;border:0;background:none;text-align:left;font-size:17px;font-weight:700;cursor:pointer">
+<img src="../public/images/juice.jpg" alt="" style="width:50px;height:50px;border-radius:8px;object-fit:cover;flex:none"><span>Calamansi juice</span></button></th><td style="padding:9px 12px 9px 0;border-bottom:1px solid #C6CFC4;background:transparent;color:#4A5C51">Inumin</td><td style="padding:9px 12px 9px 0;text-align:right;border-bottom:1px solid #C6CFC4;background:transparent;font-weight:600">₱110</td><td style="padding:9px 8px 9px 0;border-bottom:1px solid #C6CFC4;background:transparent">
+<button aria-pressed="" aria-label="Calamansi juice, on sale" style="margin-left:auto;display:flex;align-items:center;gap:10px;min-height:44px;border:0;background:none;font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap"><span>On sale</span><span style="width:40px;height:24px;border-radius:12px;background:#1B5433;position:relative;display:block"><span style="position:absolute;top:3px;left:19px;width:18px;height:18px;border-radius:9px;background:#fff"></span></span></button></td></tr></tbody></table></div></section>
+<aside style="background:#FBFCF9;border-radius:14px;padding:22px 24px;padding:0;overflow:hidden">
+<img src="../public/images/karekare.jpg" alt="" style="width:100%;height:220px;object-fit:cover;display:block">
+<form style="padding:22px 24px 24px;display:flex;flex-direction:column;gap:18px">
+<h2 style="margin:0;font-size:20px;font-weight:700">Edit Kare-kare</h2>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="ed" style="font-size:15px;font-weight:700">Description</label><textarea id="ed" rows="3" value="Oxtail in peanut and annatto sauce, with bagoong on the side. Contains peanut and shrimp." style="box-sizing:border-box;width:100%;padding:12px 14px;border:1.5px solid #7B8A7F;border-radius:10px;font-size:16px;line-height:1.45;background:#fff;resize:vertical"></textarea></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+<div style="display:flex;flex-direction:column;gap:6px"><label for="ep" style="font-size:15px;font-weight:700">Price in pesos</label><input id="ep" type="number" value="620" style="height:50px;box-sizing:border-box;width:100%;padding:0 14px;border:1.5px solid #7B8A7F;border-radius:10px;font-size:17px;background:#fff"></div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="es" style="font-size:15px;font-weight:700">Serving size</label><input id="es" type="text" value="Serves 3" style="height:50px;box-sizing:border-box;width:100%;padding:0 14px;border:1.5px solid #7B8A7F;border-radius:10px;font-size:17px;background:#fff"></div></div><fieldset style="border:0;margin:0;padding:0"><legend style="font-size:15px;font-weight:700;padding:0 0 8px">Allergens shown to customers</legend>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button type="button" aria-pressed="" style="min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid #0F3B22;background:#0F3B22;color:#EEF1EA;font-size:16px;font-weight:600;cursor:pointer">Peanut</button>
+<button type="button" aria-pressed="" style="min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid #0F3B22;background:#0F3B22;color:#EEF1EA;font-size:16px;font-weight:600;cursor:pointer">Shrimp</button>
+<button type="button" style="min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;font-size:16px;font-weight:600;cursor:pointer">Egg</button>
+<button type="button" style="min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;font-size:16px;font-weight:600;cursor:pointer">Milk</button>
+<button type="button" style="min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid #7B8A7F;background:#FBFCF9;color:#10241A;font-size:16px;font-weight:600;cursor:pointer">Soy</button></div></fieldset>
+<button type="button" style="min-height:52px;border:0;border-radius:10px;background:#C4164F;color:#fff;font-size:17px;font-weight:700;cursor:pointer">Save changes</button></form></aside></div></main></div></div>
+
+</body>
+</html>

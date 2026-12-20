@@ -1,0 +1,38 @@
+---
+import { branches } from '../lib/branches';
+
+const nav = [['/menu', 'Menu'], ['/reserve', 'Reserve'], ['/order', 'Track order'], ['/staff/orders', 'Staff']];
+const home = branches[0];
+---
+<header class="bg-leaf text-capiz">
+  <div class="relative mx-auto flex h-[88px] max-w-[1440px] items-center justify-between gap-6 px-5 wide:px-10">
+    <div class="flex items-center gap-10">
+      <a href="/" aria-label="Dulang, home" class="display py-2 text-[40px]">Dulang</a>
+      <nav aria-label="Main" class="hidden gap-[30px] wide:flex">
+        {nav.map(([href, label]) => <a href={href} class="py-3.5 text-[17px] font-semibold">{label}</a>)}
+      </nav>
+    </div>
+    <div class="hidden items-center gap-6 wide:flex">
+      <span class="text-right text-base leading-[1.35]">{home.area}<br /><span data-hours>Open daily from 11 am</span></span>
+      <a href="/menu" class="flex min-h-[52px] items-center rounded-control bg-yolk px-6 text-[17px] font-bold text-ink">Order food</a>
+    </div>
+    <details class="wide:hidden">
+      <summary class="flex min-h-[46px] cursor-pointer list-none items-center rounded-control bg-yolk px-[18px] text-[17px] font-bold text-ink [&::-webkit-details-marker]:hidden">Menu</summary>
+      <nav aria-label="Main" class="absolute inset-x-0 top-[88px] z-20 flex flex-col border-t border-leaf-2 bg-leaf px-5 pb-4">
+        <a href="/menu" class="py-3.5 text-[17px] font-semibold">Order food</a>
+        {nav.slice(1).map(([href, label]) => <a href={href} class="py-3.5 text-[17px] font-semibold">{label}</a>)}
+      </nav>
+    </details>
+  </div>
+</header>
+
+<script>
+  // Worked out in the browser so prebuilt pages do not show the hours of the day they were built.
+  import { branches } from '../lib/branches';
+  import { isWeekend } from '../lib/reservations';
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
+  const hour = Number(new Date().toLocaleString('en-US', { timeZone: 'Asia/Manila', hour: 'numeric', hourCycle: 'h23' }));
+  const close = isWeekend(today) ? branches[0]!.close.weekend : branches[0]!.close.weekday;
+  const el = document.querySelector('[data-hours]');
+  if (el) el.textContent = hour >= 11 && hour < close ? `Open until ${close - 12} pm` : 'Opens at 11 am';
+</script>

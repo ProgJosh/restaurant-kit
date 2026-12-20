@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --color-leaf: #0F3B22;
+  --color-leaf-2: #1B5433;
+  --color-capiz: #EEF1EA;
+  --color-paper: #FBFCF9;
+  --color-salt: #C4164F;
+  --color-yolk: #F4A51C;
+  --color-ink: #10241A;
+  --color-mute: #4A5C51;
+  --color-line: #C6CFC4;
+  --color-field: #7B8A7F;
+  --font-sans: "Albert Sans", Helvetica, Arial, sans-serif;
+  --font-display: Anybody, Impact, "Arial Narrow Bold", sans-serif;
+  --radius-control: 10px;
+  --radius-panel: 18px;
+  --breakpoint-wide: 861px; /* the one breakpoint: phones are 860px and below */
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-stretch: 70%;
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+}
+
+body { background: var(--color-capiz); color: var(--color-ink); font-family: var(--font-sans); }
+:focus-visible { outline: 3px solid var(--color-yolk); outline-offset: 3px; }
+.on-yolk :focus-visible { outline-color: var(--color-ink); } /* a yolk ring is invisible on yolk */
