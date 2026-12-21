@@ -2,6 +2,10 @@ export const DELIVERY_FEE = 79;
 export type OrderType = 'delivery' | 'pickup';
 export type Status = 'new' | 'cooking' | 'ready' | 'out' | 'done' | 'cancelled';
 
+// D1 allows 100 bound values in one query and an order line binds 5, so lines go in 20 at a time
+export const ITEMS_PER_INSERT = 20;
+export const inChunks = <T>(list: T[], size: number) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
+
 export const peso = (n: number) => '₱' + n.toLocaleString('en-US');
 
 export function totals(lines: { price: number; qty: number }[], type: OrderType) {

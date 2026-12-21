@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { changeFor, nextStatus, totals, cashChoices, cleanMobile } from './orders';
+import { changeFor, nextStatus, totals, cashChoices, cleanMobile, inChunks, ITEMS_PER_INSERT } from './orders';
 
 test('sample order DL-2218 matches the design', () => {
   const t = totals([{ price: 465, qty: 1 }, { price: 120, qty: 2 }, { price: 110, qty: 2 }], 'delivery');
@@ -25,4 +25,12 @@ test('cash choices are the first three bills that cover the total', () => {
 test('mobile numbers are reduced to 11 digits', () => {
   expect(cleanMobile('0917 555 0134')).toBe('09175550134');
   expect(cleanMobile('+63 917-555-0134')).toBe('09175550134');
+});
+
+test('order lines are inserted in chunks that stay under the 100 value limit', () => {
+  const lines = Array.from({ length: 40 }, (_, i) => i);
+  expect(inChunks(lines, ITEMS_PER_INSERT).map((c) => c.length)).toEqual([20, 20]);
+  expect(inChunks(lines.slice(0, 21), ITEMS_PER_INSERT).map((c) => c.length)).toEqual([20, 1]);
+  expect(inChunks([], ITEMS_PER_INSERT)).toEqual([]);
+  expect(ITEMS_PER_INSERT * 5).toBeLessThanOrEqual(100); // five values per order_items row
 });

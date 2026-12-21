@@ -4,7 +4,7 @@ import { drizzle } from 'drizzle-orm/d1';
 import { eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import * as s from '../../db/schema';
-import { totals } from '../../lib/orders';
+import { inChunks, ITEMS_PER_INSERT, totals } from '../../lib/orders';
 import { shortOf } from '../../lib/stock';
 
 export const prerender = false;
@@ -60,7 +60,8 @@ export const POST: APIRoute = async ({ request }) => {
   const save = db.batch([
     db.insert(s.orders).values({ id, branchId: b.branchId, type: b.type, customer: b.customer, mobile: b.mobile, address: b.address, cashBill: b.cashBill, ...t,
       number: sql`(select coalesce(max(number), 2000) + 1 from orders)` }),
-    db.insert(s.orderItems).values(lines.map((l) => ({ orderId: id, dishId: l.dish!.id, name: l.dish!.name, price: l.dish!.price, qty: l.qty }))),
+    ...inChunks(lines.map((l) => ({ orderId: id, dishId: l.dish!.id, name: l.dish!.name, price: l.dish!.price, qty: l.qty })), ITEMS_PER_INSERT)
+      .map((chunk) => db.insert(s.orderItems).values(chunk)),
     ...countDown,
   ]);
   try {
