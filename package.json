@@ -7,7 +7,7 @@
     "build": "astro check && astro build",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:local": "cf d1 migrations apply 11111111-1111-4111-8111-111111111111 --local",
+    "db:local": "node scripts/migrate-local.mjs",
     "db:seed": "node scripts/seed.mjs",
     "deploy": "astro build && cf deploy --prebuilt"
   },
