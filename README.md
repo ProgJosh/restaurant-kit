@@ -22,12 +22,12 @@ Start a new session (`/clear`) between steps so old work is not paid for again.
 4. Create a Turnstile widget for your hostname and put its site key in `TURNSTILE_SITE_KEY`. The order and reserve forms are refused until the secret is set.
 5. The first time, upload the Turnstile secret with the deploy: `npm run deploy -- --secrets-file secrets.json`, where the file holds `{"TURNSTILE_SECRET": "..."}`. Delete the file afterwards. Later deploys keep the secret, so plain `npm run deploy` is enough. Its "Missing required secrets" warning is expected.
 
-`npm run dev` always uses Cloudflare's test keys, which pass every check. Do not put the secret in `.dev.vars`.
+`npm run dev` always uses Cloudflare's test keys, which pass every check. Do not put the Turnstile secret in `.dev.vars`.
 
 ## Online payment (PayMongo)
 Without a PayMongo key the site takes cash only. To turn online payment on:
 1. Make a PayMongo account and, in test mode, copy the secret key (`sk_test_...`) from Developers, API Keys. A test key moves no real money, and checkout says so.
-2. Put it in `.env.local` (git-ignored): `PAYMONGO_SECRET_KEY=sk_test_...`. `npm run dev` then offers online payment. PayMongo cannot reach `localhost`, so there the tracking page asks PayMongo whether the order was paid when you come back to it.
+2. Put it in a file named `.dev.vars` (git-ignored): `PAYMONGO_SECRET_KEY=sk_test_...`. `npm run dev` then offers online payment. Use `.dev.vars`, not `.env`: the build copies every `.env` value into the deployed code. PayMongo cannot reach `localhost`, so there the tracking page asks PayMongo whether the order was paid when you come back to it.
 3. Once, after the site is deployed: `npm run paymongo:webhook -- https://your-site.workers.dev`. It registers the webhook that tells the site when someone pays, and saves both keys to `.secrets/paymongo.json`. It prints no key.
 4. Deploy with the keys: `npm run deploy -- --secrets-file .secrets/paymongo.json`. Later deploys keep them.
 

@@ -1,5 +1,8 @@
 import { bindings, defineConfig } from 'cf/config';
 
+// True only for `npm run dev`
+const forDev = process.env.npm_lifecycle_event === 'dev';
+
 export default defineConfig({
   worker: {
     name: 'dulang',
@@ -14,9 +17,12 @@ export default defineConfig({
       // The site key is public. The secret is uploaded at deploy, never written here. `npm run dev` uses test keys instead.
       TURNSTILE_SITE_KEY: bindings.text('0x4AAAAAAG6EAm8k1xb3npO5'),
       TURNSTILE_SECRET: bindings.secret(),
-      // PayMongo online payment. Both are secrets, uploaded at deploy and never written here. With no key set, checkout offers cash only.
-      PAYMONGO_SECRET_KEY: bindings.secret(),
-      PAYMONGO_WEBHOOK_SECRET: bindings.secret(),
+      // PayMongo online payment uses two more secrets, PAYMONGO_SECRET_KEY and PAYMONGO_WEBHOOK_SECRET. They are NOT declared for a
+      // deploy: a declared secret must exist before every deploy, and these only exist once you have a PayMongo account. Upload them with
+      // `npm run deploy -- --secrets-file .secrets/paymongo.json` (see the README). With none set, checkout offers cash only.
+      // `npm run dev` does declare them (and PAYMONGO_API_BASE, a stand-in server for trying the flow), because that is the only way
+      // the dev server reads them from .dev.vars. Never read a key through import.meta.env: the build copies it into the deployed code.
+      ...(forDev ? { PAYMONGO_SECRET_KEY: bindings.secret(), PAYMONGO_WEBHOOK_SECRET: bindings.secret(), PAYMONGO_API_BASE: bindings.secret() } : {}),
     },
   },
 });

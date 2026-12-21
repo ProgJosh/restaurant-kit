@@ -1,5 +1,5 @@
 // Registers the PayMongo webhook ONCE and saves the keys for the deploy. Run it after you have put your PayMongo
-// secret key in .env.local:  PAYMONGO_SECRET_KEY=sk_test_...
+// secret key in .dev.vars:  PAYMONGO_SECRET_KEY=sk_test_...
 //   npm run paymongo:webhook -- https://your-site.example
 // It never prints a key. It writes .secrets/paymongo.json (git-ignored), which you then upload with:
 //   npm run deploy -- --secrets-file .secrets/paymongo.json
@@ -18,11 +18,11 @@ if (existsSync(file)) {
   process.exit(1);
 }
 
-// .env.local, or the environment
-const fromFile = existsSync('.env.local') ? Object.fromEntries(readFileSync('.env.local', 'utf8').split(/\r?\n/).filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()])) : {};
+// .dev.vars, or the environment
+const fromFile = existsSync('.dev.vars') ? Object.fromEntries(readFileSync('.dev.vars', 'utf8').split(/\r?\n/).filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()])) : {};
 const key = process.env.PAYMONGO_SECRET_KEY || fromFile.PAYMONGO_SECRET_KEY;
 if (!key?.startsWith('sk_')) {
-  console.error('Put your PayMongo secret key in .env.local first, as PAYMONGO_SECRET_KEY=sk_test_...');
+  console.error('Put your PayMongo secret key in .dev.vars first, as PAYMONGO_SECRET_KEY=sk_test_...');
   process.exit(1);
 }
 const api = process.env.PAYMONGO_API_BASE || 'https://api.paymongo.com/v1';
