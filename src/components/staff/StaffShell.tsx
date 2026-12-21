@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import Mark from '../Mark';
 
 const SCREENS = [
   { name: 'Today', href: '/staff' }, { name: 'Orders', href: '/staff/orders' }, { name: 'Reservations', href: '/staff/reservations' }, { name: 'Menu', href: '/staff/menu' },
@@ -10,7 +11,7 @@ export default function StaffShell({ current, counts, staff, children }: { curre
   return (
     <div className="flex min-h-screen flex-col text-base wide:flex-row">
       <aside className="flex flex-wrap gap-x-3 gap-y-1 bg-leaf px-4 py-3.5 text-capiz wide:w-[220px] wide:flex-none wide:flex-col wide:flex-nowrap wide:gap-7 wide:pb-5 wide:pt-[26px]">
-        <span className="display px-3.5 text-[34px] leading-[.8] max-wide:self-center">Dulang</span>
+        <span className="display flex items-baseline gap-2.5 px-3.5 text-[34px] leading-[.8] max-wide:self-center"><Mark className="h-[.675em] w-auto flex-none" />Dulang</span>
         <nav aria-label="Staff" className="flex flex-wrap gap-1 wide:flex-col">
           {SCREENS.map(({ name, href }) => {
             const content = (

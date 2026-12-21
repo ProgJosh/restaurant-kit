@@ -1,5 +1,6 @@
 ---
 import { branches } from '../lib/branches';
+import Mark from './Mark';
 
 const nav = [['/menu', 'Menu'], ['/reserve', 'Reserve'], ['/order', 'Track order'], ['/staff/orders', 'Staff']];
 const home = branches[0];
@@ -7,7 +8,7 @@ const home = branches[0];
 <header class="bg-leaf text-capiz">
   <div class="relative mx-auto flex h-[88px] max-w-[1440px] items-center justify-between gap-6 px-5 wide:px-10">
     <div class="flex items-center gap-10">
-      <a href="/" aria-label="Dulang, home" class="display py-2 text-[40px]">Dulang</a>
+      <a href="/" aria-label="Dulang, home" class="display flex items-baseline gap-3 py-2 text-[40px]"><Mark className="h-[.675em] w-auto flex-none" />Dulang</a>
       <nav aria-label="Main" class="hidden gap-[30px] wide:flex">
         {nav.map(([href, label]) => <a href={href} class="py-3.5 text-[17px] font-semibold">{label}</a>)}
       </nav>
