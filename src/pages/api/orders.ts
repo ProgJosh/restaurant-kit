@@ -24,6 +24,8 @@ const Body = z.object({
     city: text(2, 80, 'Enter your city'),
     landmark: text(0, 160, 'Keep the landmark under 160 characters'),
   }).nullable(),
+  // Allergies and requests for the kitchen. Optional, so a checkout page loaded before this field existed still works.
+  note: text(0, 200, 'Keep the note for the kitchen under 200 characters').default(''),
   cashBill: z.number().int().positive().nullable(),
   items: z.array(z.object({ id: z.string(), qty: z.number().int().min(1).max(30) })).min(1).max(40),
   turnstile: z.string().max(2048).optional(),
@@ -62,7 +64,7 @@ export const POST: APIRoute = async ({ request }) => {
       soldOut: sql`case when ${s.dishes.servingsLeft} <= ${i.qty} then 1 else ${s.dishes.soldOut} end`,
     }).where(eq(s.dishes.id, i.id)));
   const save = db.batch([
-    db.insert(s.orders).values({ id, branchId: b.branchId, type: b.type, customer: b.customer, mobile: b.mobile, address: b.address, cashBill: b.cashBill, ...t,
+    db.insert(s.orders).values({ id, branchId: b.branchId, type: b.type, customer: b.customer, mobile: b.mobile, address: b.address, note: b.note, cashBill: b.cashBill, ...t,
       number: sql`(select coalesce(max(number), 2000) + 1 from orders)` }),
     ...inChunks(lines.map((l) => ({ orderId: id, dishId: l.dish!.id, name: l.dish!.name, price: l.dish!.price, qty: l.qty })), ITEMS_PER_INSERT)
       .map((chunk) => db.insert(s.orderItems).values(chunk)),

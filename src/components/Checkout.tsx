@@ -34,7 +34,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export default function Checkout({ dishes, branches, siteKey }: { dishes: Dish[]; branches: Branch[]; siteKey: string }) {
   const { type, lines, subtotal, deliveryFee, total, blocked } = useOrder(dishes);
   const saved = useStore(branch);
-  const [fields, setFields] = useState({ street: '', barangay: '', city: '', landmark: '', name: '', mobile: '' });
+  const [fields, setFields] = useState({ street: '', barangay: '', city: '', landmark: '', name: '', mobile: '', note: '' });
   const [cashBill, setCashBill] = useState<number | null>(null);
   const [state, setState] = useState<'editing' | 'sending' | 'sent'>('editing');
   const [error, setError] = useState('');
@@ -59,12 +59,12 @@ export default function Checkout({ dishes, branches, siteKey }: { dishes: Dish[]
     if (!token) return setError(NO_TOKEN);
     setError('');
     setState('sending');
-    const { name, street, barangay, city, landmark } = fields;
+    const { name, street, barangay, city, landmark, note } = fields;
     const response = await fetch('/api/orders', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        branchId: chosen.id, type, customer: name, mobile, cashBill: bill,
+        branchId: chosen.id, type, customer: name, mobile, note, cashBill: bill,
         address: delivery ? { street, barangay, city, landmark } : null,
         items: lines.map((l) => ({ id: l.dish.id, qty: l.qty })),
         turnstile: token,
@@ -134,6 +134,7 @@ export default function Checkout({ dishes, branches, siteKey }: { dishes: Dish[]
             <div className="grid gap-5 wide:grid-cols-2">
               <Field label="Name" {...field('name')} required minLength={2} maxLength={80} autoComplete="name" />
               <Field label="Mobile number" type="tel" {...field('mobile')} required maxLength={20} autoComplete="tel" placeholder="0917 555 0134" />
+              <Field wide label="Allergies or requests for the kitchen" {...field('note')} maxLength={200} placeholder="No bagoong, shrimp allergy" />
             </div>
           </Section>
 
