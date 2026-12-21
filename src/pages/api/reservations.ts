@@ -1,12 +1,13 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { drizzle } from 'drizzle-orm/d1';
-import { and, eq, gte, inArray, lt } from 'drizzle-orm';
+import { and, count, eq, gte, inArray, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import * as s from '../../db/schema';
 import { branches } from '../../lib/branches';
 import { formCheck } from '../../lib/turnstile-env';
-import { freeTable, MAX_GUESTS, minutesFor, slotsFor, startsAt, upcomingDays } from '../../lib/reservations';
+import { bookingLimit, BOOKINGS_WITHIN } from '../../lib/limits';
+import { DAYS_AHEAD, freeTable, MAX_GUESTS, minutesFor, slotsFor, startsAt, upcomingDays } from '../../lib/reservations';
 
 export const prerender = false;
 
@@ -65,6 +66,20 @@ export const POST: APIRoute = async ({ request }) => {
   const spam = await formCheck(request, turnstile, 'reserve');
   if (spam) return json({ error: spam }, 403);
   if (!slots(branchId, date, Date.now() / 1000).includes(time)) return json({ error: 'That time can no longer be booked. Please pick another.' }, 409);
+
+  // At most a few requests per number a day, cancelled ones included. A request made in the last day starts no
+  // earlier than a day ago and no later than the last bookable day, so the day index does the work.
+  const now = Math.floor(Date.now() / 1000);
+  const r = s.reservations;
+  const [made] = await drizzle(env.DB, { schema: s }).select({ n: count() }).from(r).where(and(
+    inArray(r.branchId, branches.map((x) => x.id)),
+    gte(r.startsAt, now - BOOKINGS_WITHIN),
+    lt(r.startsAt, now + (DAYS_AHEAD + 1) * 86_400),
+    gte(r.createdAt, now - BOOKINGS_WITHIN),
+    eq(r.mobile, mobile),
+  ));
+  const limit = bookingLimit(made?.n ?? 0);
+  if (limit) return json({ error: limit }, 429);
 
   const { db, tables, bookings } = await load(branchId, date);
   const start = startsAt(date, time);

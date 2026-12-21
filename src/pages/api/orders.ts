@@ -1,9 +1,11 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { drizzle } from 'drizzle-orm/d1';
-import { eq, inArray, sql } from 'drizzle-orm';
+import { and, count, eq, gte, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import * as s from '../../db/schema';
+import { branches } from '../../lib/branches';
+import { OPEN_FOR, orderLimit } from '../../lib/limits';
 import { inChunks, ITEMS_PER_INSERT, totals } from '../../lib/orders';
 import { shortOf } from '../../lib/stock';
 import { formCheck } from '../../lib/turnstile-env';
@@ -40,6 +42,17 @@ export const POST: APIRoute = async ({ request }) => {
   const spam = await formCheck(request, b.turnstile, 'order');
   if (spam) return json({ error: spam }, 403);
   const db = drizzle(env.DB, { schema: s });
+
+  // At most a few open orders per number. Branch, status and time first, so the board index does the work.
+  const o = s.orders;
+  const [open] = await db.select({ n: count() }).from(o).where(and(
+    inArray(o.branchId, branches.map((x) => x.id)),
+    inArray(o.status, ['new', 'cooking', 'ready', 'out']),
+    gte(o.createdAt, Math.floor(Date.now() / 1000) - OPEN_FOR),
+    eq(o.mobile, b.mobile),
+  ));
+  const limit = orderLimit(open?.n ?? 0);
+  if (limit) return json({ error: limit }, 429);
 
   const [branch] = await db.select().from(s.branches).where(eq(s.branches.id, b.branchId));
   if (!branch?.acceptingOrders) return json({ error: 'This branch is not taking online orders right now' }, 409);
