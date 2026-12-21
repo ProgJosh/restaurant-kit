@@ -54,15 +54,19 @@ export const allergy = (note: string) => /allerg/i.test(note);
 
 export type Told = { name: string; mobile: string; text: string; message: string };
 
-// The site sends no texts, so staff get one ready to send after answering a guest
-export function toldGuest(booking: Booking, action: Action, branch: string): Told | null {
+// The site sends no texts, so staff get one ready to send after answering a guest.
+// `site` is the public address, e.g. https://dulang.example.com; the link opens the guest's booking page.
+export function toldGuest(booking: Booking, action: Action, branch: string, site: string): Told | null {
   if (!booking.mobile || !['confirm', 'decline', 'cancel'].includes(action)) return null;
   const table = `your table for ${booking.guests} on ${shortDay(dayOf(booking.startsAt))} at ${clock(booking.startsAt)}`;
+  const link = `${site}/booking/${booking.id}`;
   return {
     name: booking.name,
     mobile: booking.mobile,
     text: action === 'confirm' ? `${booking.name} is confirmed.` : `${booking.name}’s booking is off.`,
-    message: action === 'confirm' ? `Dulang ${branch}: ${table} is confirmed.` : `Dulang ${branch}: sorry, we cannot hold ${table}.`,
+    message: action === 'confirm'
+      ? `Dulang ${branch}: ${table} is confirmed. To check or cancel: ${link}`
+      : `Dulang ${branch}: sorry, we cannot hold ${table}. Details: ${link}`,
   };
 }
 

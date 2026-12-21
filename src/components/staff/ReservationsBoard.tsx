@@ -95,7 +95,7 @@ export default function ReservationsBoard() {
     const sent = await change(booking.id, booking, after,
       () => call(`/api/staff/reservations/${booking.id}`, { method: 'POST', body: JSON.stringify({ action, tableId }) }),
       `${booking.name} was not changed.`);
-    if (sent) setTold(toldGuest(booking, action, branch?.name ?? ''));
+    if (sent) setTold(toldGuest(booking, action, branch?.name ?? '', window.location.origin));
   };
 
   async function seatWalkIn(guests: number, table: Table, name: string) {

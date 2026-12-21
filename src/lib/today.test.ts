@@ -54,9 +54,21 @@ describe('sales so far', () => {
 describe('text to the guest', () => {
   const request = booking('requested', '18:00', 4) as Booking;
 
-  it('says what was decided, and offers nothing to a walk-in', () => {
-    expect(toldGuest(request, 'confirm', 'Kapitolyo')?.message).toBe('Dulang Kapitolyo: your table for 4 on Sat 19 Dec at 6:00 pm is confirmed.');
-    expect(toldGuest({ ...request, mobile: '' }, 'confirm', 'Kapitolyo')).toBeNull();
-    expect(toldGuest(request, 'seat', 'Kapitolyo')).toBeNull();
+  const site = 'https://dulang.example';
+
+  it('says what was decided, with a link to the booking page, and offers nothing to a walk-in', () => {
+    expect(toldGuest(request, 'confirm', 'Kapitolyo', site)?.message).toBe(
+      'Dulang Kapitolyo: your table for 4 on Sat 19 Dec at 6:00 pm is confirmed. To check or cancel: https://dulang.example/booking/requested18:00',
+    );
+    expect(toldGuest({ ...request, mobile: '' }, 'confirm', 'Kapitolyo', site)).toBeNull();
+    expect(toldGuest(request, 'seat', 'Kapitolyo', site)).toBeNull();
+  });
+
+  it('a declined guest gets the link too', () => {
+    for (const action of ['decline', 'cancel'] as const) {
+      expect(toldGuest(request, action, 'Kapitolyo', site)?.message).toBe(
+        'Dulang Kapitolyo: sorry, we cannot hold your table for 4 on Sat 19 Dec at 6:00 pm. Details: https://dulang.example/booking/requested18:00',
+      );
+    }
   });
 });

@@ -92,7 +92,7 @@ export default function TodayBoard() {
       (d) => ({ ...d, bookings: d.bookings.map((b) => (b.id === booking.id ? { ...b, status: 'confirmed', tableId: table.id } : b)) }),
       `${booking.name} was not confirmed.`,
     );
-    if (sent) setTold(toldGuest(booking, 'confirm', branch?.name ?? ''));
+    if (sent) setTold(toldGuest(booking, 'confirm', branch?.name ?? '', window.location.origin));
   }
 
   const soldOut = (dish: LowDish) => send(
