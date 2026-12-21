@@ -4,3 +4,4 @@ dist
 .cloudflare
 .secrets
 .env*
+.dev.vars*

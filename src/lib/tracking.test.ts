@@ -29,3 +29,7 @@ test('done and cancelled orders', () => {
   expect(tracking({ ...order, status: 'done' }, at(50)).steps.every((s) => s.state === 'done')).toBe(true);
   expect(tracking({ ...order, status: 'cancelled' }, at(5)).steps).toEqual([]);
 });
+
+test('an order waiting for payment says so and has no steps yet', () => {
+  expect(tracking({ type: 'pickup', status: 'awaiting', createdAt: 0, updatedAt: 0 }, 60)).toEqual({ headline: 'Waiting for your payment', steps: [] });
+});

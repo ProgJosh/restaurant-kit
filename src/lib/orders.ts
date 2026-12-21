@@ -1,6 +1,7 @@
 export const DELIVERY_FEE = 79;
 export type OrderType = 'delivery' | 'pickup';
-export type Status = 'new' | 'cooking' | 'ready' | 'out' | 'done' | 'cancelled';
+export type Status = 'awaiting' | 'new' | 'cooking' | 'ready' | 'out' | 'done' | 'cancelled';
+export type Payment = 'cash' | 'online';
 
 // D1 allows 100 bound values in one query and an order line binds 5, so lines go in 20 at a time
 export const ITEMS_PER_INSERT = 20;
@@ -29,7 +30,8 @@ export function nextStatus(status: Status, type: OrderType): Status | null {
   return null;
 }
 
-export const canCancel = (status: Status) => status === 'new';
+// An unpaid online order can always be cancelled. A paid online order needs a refund, so the branch does that.
+export const canCancel = (status: Status, payment: Payment = 'cash') => status === 'awaiting' || (status === 'new' && payment === 'cash');
 
 const BILLS = [500, 1000, 1500, 2000, 3000, 5000];
 // The bills offered next to "Exact amount": the first three that cover the total

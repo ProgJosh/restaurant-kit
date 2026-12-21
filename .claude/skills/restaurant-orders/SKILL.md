@@ -14,7 +14,8 @@ Change status only through `nextStatus(status, type)`.
 ## Money
 - Integers in pesos. Delivery fee is `DELIVERY_FEE` (79), pickup is free.
 - The server recalculates every total from database prices. Ignore any price the browser sends.
-- `cashBill` null means exact amount. Reject a bill below the total.
+- `cashBill` null means exact amount. Reject a bill below the total. An online order has no cash bill.
+- Online payment (PayMongo): the order is saved `awaiting` and staff never see it until the payment is confirmed. Amounts sent to PayMongo are centavos. Confirm a payment only by asking PayMongo again (`settleIfPaid`) and comparing with our own total, never by trusting the webhook body or the browser. A paid online order is refunded by staff in PayMongo, not cancelled on the site.
 - Order items copy the dish name and price so later menu edits never change old orders.
 
 ## Endpoints

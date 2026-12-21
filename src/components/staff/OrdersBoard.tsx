@@ -158,7 +158,7 @@ function TicketCard({ ticket, now, busy, onMove }: { ticket: Ticket; now: number
           <a href={`tel:${ticket.mobile}`} className="inline-flex min-h-11 items-center font-bold underline">{ticket.mobile}</a>
         </details>
         <button type="button" disabled={busy} onClick={onMove} className={`min-h-[46px] cursor-pointer rounded-control font-bold disabled:opacity-60 ${ticket.status === 'new' ? 'bg-yolk' : 'bg-[#E1E7DD]'}`}>
-          {action(ticket.status, ticket.type)}
+          {action(ticket.status, ticket.type, ticket.payment)}
         </button>
       </div>
     </article>

@@ -14,6 +14,9 @@ export default defineConfig({
       // The site key is public. The secret is uploaded at deploy, never written here. `npm run dev` uses test keys instead.
       TURNSTILE_SITE_KEY: bindings.text('0x4AAAAAAG6EAm8k1xb3npO5'),
       TURNSTILE_SECRET: bindings.secret(),
+      // PayMongo online payment. Both are secrets, uploaded at deploy and never written here. With no key set, checkout offers cash only.
+      PAYMONGO_SECRET_KEY: bindings.secret(),
+      PAYMONGO_WEBHOOK_SECRET: bindings.secret(),
     },
   },
 });

@@ -6,7 +6,10 @@ import { z } from 'zod';
 import * as s from '../../db/schema';
 import { branches } from '../../lib/branches';
 import { OPEN_FOR, orderLimit } from '../../lib/limits';
+import { onlineEnabled, payFetch, paySecret } from '../../lib/pay-env';
+import { createCheckout, PayError } from '../../lib/paymongo';
 import { inChunks, ITEMS_PER_INSERT, totals } from '../../lib/orders';
+import { cancelOrder, sweepUnpaid } from '../../lib/settle';
 import { shortOf } from '../../lib/stock';
 import { formCheck } from '../../lib/turnstile-env';
 
@@ -30,24 +33,31 @@ const Body = z.object({
   note: text(0, 200, 'Keep the note for the kitchen under 200 characters').default(''),
   cashBill: z.number().int().positive().nullable(),
   items: z.array(z.object({ id: z.string(), qty: z.number().int().min(1).max(30) })).min(1).max(40),
+  // Optional, so a checkout page loaded before online payment existed still places a cash order
+  payment: z.enum(['cash', 'online']).default('cash'),
   turnstile: z.string().max(2048).optional(),
 }).refine((b) => b.type === 'pickup' || b.address, { message: 'Delivery needs an address' });
 
 const json = (data: unknown, status = 200) => Response.json(data, { status });
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, url }) => {
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json({ error: parsed.error.issues[0]?.message }, 400);
   const b = parsed.data;
   const spam = await formCheck(request, b.turnstile, 'order');
   if (spam) return json({ error: spam }, 403);
   const db = drizzle(env.DB, { schema: s });
+  const online = b.payment === 'online';
+  if (online && !onlineEnabled()) return json({ error: 'Online payment is not available right now. Please choose cash.' }, 409);
+
+  // Give back the servings of checkouts nobody paid. It must never stop a new order.
+  if (onlineEnabled()) await sweepUnpaid(db, paySecret(), Math.floor(Date.now() / 1000), payFetch()).catch((error) => console.error('sweep failed', error));
 
   // At most a few open orders per number. Branch, status and time first, so the board index does the work.
   const o = s.orders;
   const [open] = await db.select({ n: count() }).from(o).where(and(
     inArray(o.branchId, branches.map((x) => x.id)),
-    inArray(o.status, ['new', 'cooking', 'ready', 'out']),
+    inArray(o.status, ['awaiting', 'new', 'cooking', 'ready', 'out']),
     gte(o.createdAt, Math.floor(Date.now() / 1000) - OPEN_FOR),
     eq(o.mobile, b.mobile),
   ));
@@ -66,7 +76,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (short) return json({ error: `Only ${short.servingsLeft} of ${short.name} left. Lower the quantity and try again` }, 409);
 
   const t = totals(lines.map((l) => ({ price: l.dish!.price, qty: l.qty })), b.type);
-  if (b.cashBill !== null && b.cashBill < t.total) return json({ error: 'That bill is smaller than the total' }, 400);
+  if (!online && b.cashBill !== null && b.cashBill < t.total) return json({ error: 'That bill is smaller than the total' }, 400);
 
   const id = crypto.randomUUID();
   // Count the servings down in the same transaction as the order, so two customers cannot both get the last one
@@ -77,7 +87,9 @@ export const POST: APIRoute = async ({ request }) => {
       soldOut: sql`case when ${s.dishes.servingsLeft} <= ${i.qty} then 1 else ${s.dishes.soldOut} end`,
     }).where(eq(s.dishes.id, i.id)));
   const save = db.batch([
-    db.insert(s.orders).values({ id, branchId: b.branchId, type: b.type, customer: b.customer, mobile: b.mobile, address: b.address, note: b.note, cashBill: b.cashBill, ...t,
+    db.insert(s.orders).values({ id, branchId: b.branchId, type: b.type, customer: b.customer, mobile: b.mobile, address: b.address, note: b.note, cashBill: online ? null : b.cashBill, ...t,
+      // An online order stays hidden from the kitchen until PayMongo confirms the payment
+      status: online ? 'awaiting' : 'new', payment: b.payment,
       number: sql`(select coalesce(max(number), 2000) + 1 from orders)` }),
     ...inChunks(lines.map((l) => ({ orderId: id, dishId: l.dish!.id, name: l.dish!.name, price: l.dish!.price, qty: l.qty })), ITEMS_PER_INSERT)
       .map((chunk) => db.insert(s.orderItems).values(chunk)),
@@ -90,5 +102,20 @@ export const POST: APIRoute = async ({ request }) => {
     if (!`${error} ${(error as Error).cause}`.includes('CHECK constraint')) throw error;
     return json({ error: 'Someone just ordered the last of a dish. Check your order and try again' }, 409);
   }
-  return json({ id }, 201);
+  if (!online) return json({ id }, 201);
+
+  // Online: open the PayMongo checkout. If that fails, release the order so nothing is held for a payment that cannot happen.
+  try {
+    const [saved] = await db.select({ number: s.orders.number }).from(s.orders).where(eq(s.orders.id, id));
+    const checkout = await createCheckout(
+      { id, number: saved!.number, lines: lines.map((l) => ({ name: l.dish!.name, price: l.dish!.price, qty: l.qty })), deliveryFee: t.deliveryFee },
+      paySecret(), url.origin, payFetch(),
+    );
+    await db.update(s.orders).set({ checkoutId: checkout.id, checkoutUrl: checkout.url }).where(eq(s.orders.id, id));
+    return json({ id, payUrl: checkout.url }, 201);
+  } catch (error) {
+    await cancelOrder(db, id, 'awaiting').catch(() => null);
+    if (error instanceof PayError) return json({ error: error.message }, 502);
+    throw error;
+  }
 };

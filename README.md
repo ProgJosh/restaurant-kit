@@ -24,4 +24,13 @@ Start a new session (`/clear`) between steps so old work is not paid for again.
 
 `npm run dev` always uses Cloudflare's test keys, which pass every check. Do not put the secret in `.dev.vars`.
 
+## Online payment (PayMongo)
+Without a PayMongo key the site takes cash only. To turn online payment on:
+1. Make a PayMongo account and, in test mode, copy the secret key (`sk_test_...`) from Developers, API Keys. A test key moves no real money, and checkout says so.
+2. Put it in `.env.local` (git-ignored): `PAYMONGO_SECRET_KEY=sk_test_...`. `npm run dev` then offers online payment. PayMongo cannot reach `localhost`, so there the tracking page asks PayMongo whether the order was paid when you come back to it.
+3. Once, after the site is deployed: `npm run paymongo:webhook -- https://your-site.workers.dev`. It registers the webhook that tells the site when someone pays, and saves both keys to `.secrets/paymongo.json`. It prints no key.
+4. Deploy with the keys: `npm run deploy -- --secrets-file .secrets/paymongo.json`. Later deploys keep them.
+
+How it works: an online order is saved as `awaiting` and hidden from staff until PayMongo confirms the payment (by webhook, or when the customer returns to the tracking page). A checkout left unpaid for 30 minutes is closed and its servings go back. A paid online order cannot be cancelled on the site: the customer calls, and staff refund it in the PayMongo dashboard. Pay with the test card `4343 4343 4343 4345`, any future date, any 3 digits.
+
 The name, people, prices and phone numbers are made up. Replace all of them.

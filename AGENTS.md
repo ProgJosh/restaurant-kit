@@ -1,7 +1,7 @@
 # Dulang restaurant site
 
 Public site (menu, cart, reservations, order tracking) plus a staff dashboard at `/staff`.
-Cash only: cash on delivery, or pay at pickup. No online payment, no customer accounts.
+Customers pay cash (on delivery or at pickup) or online through PayMongo (GCash or card). Online payment only appears when a PayMongo key is set, and the key in use is a test key, so no real money moves. No customer accounts.
 
 ## Stack
 TypeScript, Astro 7, React 19 islands, Tailwind 4, Drizzle on Cloudflare D1, deployed to Cloudflare Workers.

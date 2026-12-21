@@ -31,11 +31,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export default function Checkout({ dishes, branches, siteKey }: { dishes: Dish[]; branches: Branch[]; siteKey: string }) {
+// `online`: PayMongo is set up, so paying online is offered. `testMode`: its key is a test key, so no real money moves.
+export default function Checkout({ dishes, branches, siteKey, online, testMode }: { dishes: Dish[]; branches: Branch[]; siteKey: string; online: boolean; testMode: boolean }) {
   const { type, lines, subtotal, deliveryFee, total, blocked } = useOrder(dishes);
   const saved = useStore(branch);
   const [fields, setFields] = useState({ street: '', barangay: '', city: '', landmark: '', name: '', mobile: '', note: '' });
   const [cashBill, setCashBill] = useState<number | null>(null);
+  const [payment, setPayment] = useState<'cash' | 'online'>('cash');
   const [state, setState] = useState<'editing' | 'sending' | 'sent'>('editing');
   const [error, setError] = useState('');
   const [token, setToken] = useState<string | null>(null);
@@ -46,6 +48,7 @@ export default function Checkout({ dishes, branches, siteKey }: { dishes: Dish[]
   // A bill picked earlier may no longer be offered once the total changes
   const bill = cashBill !== null && bills.includes(cashBill) ? cashBill : null;
   const delivery = type === 'delivery';
+  const payOnline = online && payment === 'online';
   const field = (key: keyof typeof fields) => ({
     value: fields[key],
     onChange: (e: { target: { value: string } }) => setFields((f) => ({ ...f, [key]: e.target.value })),
@@ -64,13 +67,13 @@ export default function Checkout({ dishes, branches, siteKey }: { dishes: Dish[]
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        branchId: chosen.id, type, customer: name, mobile, note, cashBill: bill,
+        branchId: chosen.id, type, customer: name, mobile, note, cashBill: payOnline ? null : bill, payment: payOnline ? 'online' : 'cash',
         address: delivery ? { street, barangay, city, landmark } : null,
         items: lines.map((l) => ({ id: l.dish.id, qty: l.qty })),
         turnstile: token,
       }),
     }).catch(() => null);
-    const result = (await response?.json().catch(() => null)) as { id?: string; error?: string } | null | undefined;
+    const result = (await response?.json().catch(() => null)) as { id?: string; payUrl?: string; error?: string } | null | undefined;
     if (!response?.ok || !result?.id) {
       setState('editing');
       setRound((n) => n + 1); // the token was used up, so fetch a fresh one
@@ -79,7 +82,8 @@ export default function Checkout({ dishes, branches, siteKey }: { dishes: Dish[]
     lastOrder.set(result.id);
     setState('sent');
     clearCart();
-    window.location.assign(`/order/${result.id}`);
+    // An online order goes on to PayMongo's page, which comes back to the tracking page when the customer is done
+    window.location.assign(payOnline && result.payUrl ? result.payUrl : `/order/${result.id}`);
   }
 
   if (state === 'sent') return <p className="text-lg">Order placed. <a href={`/order/${lastOrder.get()}`} className="font-bold underline">Open your tracking page</a></p>;
@@ -96,7 +100,7 @@ export default function Checkout({ dishes, branches, siteKey }: { dishes: Dish[]
     <p role="alert" className="mb-3 text-[17px] font-bold text-salt">{blocked ? 'Remove the sold-out dish to place your order.' : error}</p>
   );
   const disabled = blocked || state === 'sending';
-  const action = state === 'sending' ? 'Placing order…' : 'Place order';
+  const action = state === 'sending' ? (payOnline ? 'Opening payment…' : 'Placing order…') : payOnline ? 'Place order and pay' : 'Place order';
 
   return (
     <>
@@ -138,17 +142,42 @@ export default function Checkout({ dishes, branches, siteKey }: { dishes: Dish[]
             </div>
           </Section>
 
-          <section>
-            <h2 className="mb-1.5 text-[22px] font-bold">{delivery ? 'Cash on delivery' : 'Cash at the counter'}</h2>
-            <p className="mb-3.5 text-[17px] text-mute">Tell us what bill you’re paying with so we can {delivery ? 'bring change' : 'have change ready'}.</p>
-            <div role="group" aria-label="Bill you are paying with" className="flex flex-wrap gap-2">
-              {[null, ...bills].map((value) => (
-                <button key={value ?? 'exact'} type="button" aria-pressed={bill === value} onClick={() => setCashBill(value)} className={`min-h-[54px] px-5 text-[17px] ${choice(bill === value)}`}>
-                  {value === null ? 'Exact amount' : peso(value)}
-                </button>
-              ))}
-            </div>
-          </section>
+          {online && (
+            <Section title="How will you pay?">
+              <div role="group" aria-label="How you will pay" className="grid gap-2 wide:grid-cols-2">
+                {([['cash', delivery ? 'Cash on delivery' : 'Cash at the counter', 'Pay when you receive it'], ['online', 'Pay online', 'GCash or card, on PayMongo’s secure page']] as ['cash' | 'online', string, string][]).map(([value, label, detail]) => (
+                  <button key={value} type="button" aria-pressed={payment === value} onClick={() => setPayment(value)} className={`min-h-[78px] px-[18px] py-3 text-left text-[19px] ${choice(payment === value)}`}>
+                    {label}
+                    <span className="block pt-0.5 text-base font-medium">{detail}</span>
+                  </button>
+                ))}
+              </div>
+            </Section>
+          )}
+
+          {payOnline ? (
+            <section>
+              <h2 className="mb-1.5 text-[22px] font-bold">Pay online</h2>
+              <p className="text-[17px] text-mute">After you place the order you pay on PayMongo’s page, then come back here to follow it. The kitchen sees your order once the payment goes through.</p>
+              {testMode && (
+                <p className="mt-3.5 rounded-control bg-[#FCE8B8] px-4 py-3 text-[17px] font-semibold text-ink">
+                  This is a sample restaurant and payments are in test mode, so no real money moves. Use the test card 4343 4343 4343 4345 with any future date and any 3 digits.
+                </p>
+              )}
+            </section>
+          ) : (
+            <section>
+              <h2 className="mb-1.5 text-[22px] font-bold">{delivery ? 'Cash on delivery' : 'Cash at the counter'}</h2>
+              <p className="mb-3.5 text-[17px] text-mute">Tell us what bill you’re paying with so we can {delivery ? 'bring change' : 'have change ready'}.</p>
+              <div role="group" aria-label="Bill you are paying with" className="flex flex-wrap gap-2">
+                {[null, ...bills].map((value) => (
+                  <button key={value ?? 'exact'} type="button" aria-pressed={bill === value} onClick={() => setCashBill(value)} className={`min-h-[54px] px-5 text-[17px] ${choice(bill === value)}`}>
+                    {value === null ? 'Exact amount' : peso(value)}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
           <Turnstile siteKey={siteKey} action="order" round={round} onToken={setToken} />
         </form>
@@ -160,13 +189,13 @@ export default function Checkout({ dishes, branches, siteKey }: { dishes: Dish[]
             <span className="flex justify-between"><span>Food and drinks</span><span>{peso(subtotal)}</span></span>
             <span className="flex justify-between"><span>{delivery ? 'Delivery within 5 km' : 'Pickup'}</span><span>{delivery ? peso(deliveryFee) : 'Free'}</span></span>
             <span className="flex justify-between pt-2 text-2xl font-extrabold"><span>Total</span><span>{peso(total)}</span></span>
-            {bill !== null && <span className="flex justify-between text-mute"><span>{delivery ? 'Change to bring' : 'Your change'}</span><span>{peso(changeFor(total, bill))}</span></span>}
+            {!payOnline && bill !== null && <span className="flex justify-between text-mute"><span>{delivery ? 'Change to bring' : 'Your change'}</span><span>{peso(changeFor(total, bill))}</span></span>}
           </div>
           <div className="max-wide:hidden">
             {alert}
             <button type="submit" form="checkout" disabled={disabled} className={`${submit} justify-center`}>{action}</button>
           </div>
-          <p className="mt-3.5 text-base leading-normal text-mute max-wide:mt-0">The {chosen.name} branch cooks this. You can cancel from your tracking page until the kitchen accepts it.</p>
+          <p className="mt-3.5 text-base leading-normal text-mute max-wide:mt-0">The {chosen.name} branch cooks this. {payOnline ? 'You can cancel from your tracking page until you pay.' : 'You can cancel from your tracking page until the kitchen accepts it.'}</p>
         </aside>
       </div>
       <div className="sticky bottom-0 -mx-5 mt-6 bg-capiz px-5 pb-4 pt-3 wide:hidden">

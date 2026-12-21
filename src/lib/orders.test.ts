@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { changeFor, nextStatus, totals, cashChoices, cleanMobile, inChunks, ITEMS_PER_INSERT } from './orders';
+import { canCancel, changeFor, nextStatus, totals, cashChoices, cleanMobile, inChunks, ITEMS_PER_INSERT } from './orders';
 
 test('sample order DL-2218 matches the design', () => {
   const t = totals([{ price: 465, qty: 1 }, { price: 120, qty: 2 }, { price: 110, qty: 2 }], 'delivery');
@@ -33,4 +33,16 @@ test('order lines are inserted in chunks that stay under the 100 value limit', (
   expect(inChunks(lines.slice(0, 21), ITEMS_PER_INSERT).map((c) => c.length)).toEqual([20, 1]);
   expect(inChunks([], ITEMS_PER_INSERT)).toEqual([]);
   expect(ITEMS_PER_INSERT * 5).toBeLessThanOrEqual(100); // five values per order_items row
+});
+
+test('an unpaid online order can always be cancelled, a paid one needs the branch to refund it', () => {
+  expect(canCancel('awaiting', 'online')).toBe(true);
+  expect(canCancel('new', 'cash')).toBe(true);
+  expect(canCancel('new', 'online')).toBe(false);
+  expect(canCancel('cooking', 'cash')).toBe(false);
+  expect(canCancel('cancelled', 'cash')).toBe(false);
+});
+
+test('an order waiting for payment has no next step for the kitchen', () => {
+  expect(nextStatus('awaiting', 'pickup')).toBeNull();
 });

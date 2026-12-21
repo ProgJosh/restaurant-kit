@@ -30,7 +30,7 @@ export const orders = sqliteTable('orders', {
   number: integer('number').notNull(), // shown as DL-2218
   branchId: text('branch_id').notNull().references(() => branches.id),
   type: text('type', { enum: ['delivery', 'pickup'] }).notNull(),
-  status: text('status', { enum: ['new', 'cooking', 'ready', 'out', 'done', 'cancelled'] }).notNull().default('new'),
+  status: text('status', { enum: ['awaiting', 'new', 'cooking', 'ready', 'out', 'done', 'cancelled'] }).notNull().default('new'), // awaiting: an online order not paid yet, hidden from staff
   customer: text('customer').notNull(),
   mobile: text('mobile').notNull(),
   address: text('address', { mode: 'json' }).$type<{ street: string; barangay: string; city: string; landmark: string } | null>(),
@@ -39,6 +39,11 @@ export const orders = sqliteTable('orders', {
   deliveryFee: integer('delivery_fee').notNull(),
   total: integer('total').notNull(),
   cashBill: integer('cash_bill'), // null = exact amount
+  payment: text('payment', { enum: ['cash', 'online'] }).notNull().default('cash'),
+  paidAt: integer('paid_at'), // unix seconds, set when an online payment is confirmed
+  checkoutId: text('checkout_id'), // the PayMongo checkout session of an online order
+  checkoutUrl: text('checkout_url'), // where the customer pays, kept so they can come back to it
+  paymentId: text('payment_id'), // the PayMongo payment, needed for a refund
   createdAt: integer('created_at').notNull().default(now),
   updatedAt: integer('updated_at').notNull().default(now),
 }, (t) => [index('orders_board').on(t.branchId, t.status, t.createdAt), uniqueIndex('orders_number').on(t.number)]);

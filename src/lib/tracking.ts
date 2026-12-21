@@ -12,6 +12,7 @@ export const clock = (seconds: number) =>
 // `now` is passed in so the rules can be tested. updatedAt is the time of the latest status change.
 export function tracking({ type, status, createdAt, updatedAt }: Order, now: number): { headline: string; steps: Step[] } {
   if (status === 'cancelled') return { headline: 'This order was cancelled', steps: [] };
+  if (status === 'awaiting') return { headline: 'Waiting for your payment', steps: [] };
 
   const delivery = type === 'delivery';
   const current = { new: 0, cooking: 1, ready: 2, out: 2, done: delivery ? 3 : 2 }[status];

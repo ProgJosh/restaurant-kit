@@ -29,3 +29,13 @@ describe('staff board', () => {
     expect(cashLine({ type: 'pickup', total: 1000, cashBill: 1000 })).toBe('Pays at counter ₱1,000, exact amount');
   });
 });
+
+describe('orders paid online', () => {
+  it('tell staff to collect nothing and do not say the pickup was paid at the counter', () => {
+    expect(cashLine({ type: 'delivery', total: 1134, cashBill: null, payment: 'online' })).toBe('Paid online ₱1,134. Collect nothing');
+    expect(cashLine({ type: 'pickup', total: 640, cashBill: null, payment: 'online' })).toBe('Paid online ₱640. Collect nothing');
+    expect(action('ready', 'pickup', 'online')).toBe('Picked up');
+    expect(action('ready', 'pickup', 'cash')).toBe('Picked up and paid');
+    expect(action('awaiting', 'pickup', 'online')).toBeNull();
+  });
+});

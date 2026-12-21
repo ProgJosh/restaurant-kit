@@ -9,6 +9,7 @@
     "db:generate": "drizzle-kit generate",
     "db:local": "node scripts/migrate-local.mjs",
     "db:seed": "node scripts/seed.mjs",
+    "paymongo:webhook": "node scripts/paymongo-webhook.mjs",
     "deploy": "astro build && cf deploy --prebuilt"
   },
   "dependencies": {

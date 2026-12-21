@@ -5,7 +5,9 @@ import { drizzle } from 'drizzle-orm/d1';
 import { eq, inArray } from 'drizzle-orm';
 import * as s from '../../db/schema';
 import { branches } from '../../lib/branches';
-import { peso } from '../../lib/orders';
+import { canCancel, peso } from '../../lib/orders';
+import { payFetch, paySecret } from '../../lib/pay-env';
+import { settleIfPaid } from '../../lib/settle';
 import { clock, ESTIMATE, tracking } from '../../lib/tracking';
 
 export const prerender = false;
@@ -16,7 +18,9 @@ const [found, items] = await db.batch([
   db.select().from(s.orders).where(eq(s.orders.id, id)),
   db.select().from(s.orderItems).where(eq(s.orderItems.orderId, id)).limit(40),
 ]);
-const order = found[0];
+let order = found[0];
+// Back from PayMongo's page, or the webhook is late: ask whether it was paid, so the page already shows the result
+if (order?.status === 'awaiting' && (await settleIfPaid(db, order, paySecret(), payFetch()))) order = (await db.select().from(s.orders).where(eq(s.orders.id, id)))[0];
 if (!order) Astro.response.status = 404;
 Astro.response.headers.set('cache-control', 'no-store');
 
@@ -32,6 +36,12 @@ const branch = branches.find((b) => b.id === order?.branchId) ?? branches[0]!;
 const deadline = order ? order.createdAt + ((delivery ? ESTIMATE.rider : ESTIMATE.pickup) - 5) * 60 : 0;
 const canAdd = (order?.status === 'new' || order?.status === 'cooking') && now < deadline;
 const bar = { done: 'bg-ink', current: 'bg-salt', next: 'bg-[#C9820A]' };
+const awaiting = order?.status === 'awaiting';
+const online = order?.payment === 'online';
+// Only ever send the customer to PayMongo's own address
+const payUrl = order?.checkoutUrl && (import.meta.env.DEV || order.checkoutUrl.startsWith('https://checkout.paymongo.com/')) ? order.checkoutUrl : null;
+const cancellable = order ? canCancel(order.status, order.payment) : false;
+const payLabel = online ? (awaiting ? 'To pay online' : 'Paid online') : order?.status === 'done' ? 'Paid in cash' : delivery ? 'Pay the rider in cash' : 'Pay at the counter in cash';
 ---
 <Base title={order ? `Order DL-${order.number} | Dulang` : 'Order not found | Dulang'} noindex>
   {!order || !view ? (
@@ -46,6 +56,12 @@ const bar = { done: 'bg-ink', current: 'bg-salt', next: 'bg-[#C9820A]' };
         <div class="mx-auto max-w-[1440px] px-5 py-[60px] wide:px-10 wide:pb-14 wide:pt-12">
           <p class="mb-[18px] text-lg font-semibold">Order DL-{order.number} for {order.customer}</p>
           <h1 class="display text-balance text-[78px] wide:text-[clamp(78px,10.4vw,150px)] wide:leading-[.82]">{view.headline}</h1>
+          {awaiting && (
+            <div class="mt-8 max-w-[640px]">
+              <p class="mb-5 text-[21px] font-semibold leading-[1.4]">The kitchen sees your order once the payment goes through. This page updates by itself.</p>
+              {payUrl && <a href={payUrl} class="inline-flex min-h-[58px] items-center rounded-control bg-salt px-8 text-lg font-bold text-white">Pay {peso(order.total)} now</a>}
+            </div>
+          )}
           {view.steps.length > 0 && (
             <ol class:list={['mt-14 grid gap-2', delivery ? 'wide:grid-cols-4' : 'wide:grid-cols-3']}>
               {view.steps.map((step) => (
@@ -75,9 +91,9 @@ const bar = { done: 'bg-ink', current: 'bg-salt', next: 'bg-[#C9820A]' };
               {order.status !== 'cancelled' && (
                 <Fragment>
                   <p class="flex justify-between gap-4 py-3.5 text-[22px] font-extrabold">
-                    <span>{order.status === 'done' ? 'Paid in cash' : delivery ? 'Pay the rider in cash' : 'Pay at the counter in cash'}</span><span>{peso(order.total)}</span>
+                    <span>{payLabel}</span><span>{peso(order.total)}</span>
                   </p>
-                  {order.status !== 'done' && (
+                  {!online && order.status !== 'done' && (
                     <p class="text-mute">
                       {order.cashBill === null ? 'Please have the exact amount ready.' : delivery ? `Your rider will carry change for ${peso(order.cashBill)}.` : `We will have change for ${peso(order.cashBill)} ready.`}
                     </p>
@@ -89,21 +105,23 @@ const bar = { done: 'bg-ink', current: 'bg-salt', next: 'bg-[#C9820A]' };
               <h2 class="mb-1.5 text-[22px] font-bold">{canAdd ? 'Forgot something?' : 'Need help?'}</h2>
               <p class="mb-4">
                 {canAdd ? `Call the branch before ${clock(deadline)} and they can still add to it.` : 'Call the branch about this order.'}
-                {order.status === 'new' && ' You can cancel it here until the kitchen accepts it.'}
+                {awaiting && ' Nothing has been charged yet, and you can cancel it here until you pay.'}
+                {order.status === 'new' && !online && ' You can cancel it here until the kitchen accepts it.'}
+                {order.status === 'new' && online && ' It is paid online, so to cancel it and get a refund, please call the branch.'}
               </p>
               <div class="flex flex-wrap gap-2">
                 <a href={`tel:${branch.phone.replaceAll(' ', '')}`} class="inline-flex min-h-[52px] items-center rounded-control bg-leaf px-6 text-[17px] font-bold text-capiz">
                   Call {branch.name}, {branch.phone.slice(-9)}
                 </a>
-                {order.status === 'new' && (
+                {cancellable && (
                   <button type="button" data-cancel-open class="inline-flex min-h-[52px] cursor-pointer items-center rounded-control border-[1.5px] border-field bg-paper px-6 text-[17px] font-bold text-ink">
                     Cancel this order
                   </button>
                 )}
               </div>
-              {order.status === 'new' && (
+              {cancellable && (
                 <div data-cancel-confirm hidden class="mt-5 rounded-panel bg-paper p-6">
-                  <p id="cancel-question" class="mb-4 font-bold">Cancel order DL-{order.number}? The kitchen will not cook it, and this cannot be undone.</p>
+                  <p id="cancel-question" class="mb-4 font-bold">Cancel order DL-{order.number}? {awaiting ? 'Nothing has been charged, and this cannot be undone.' : 'The kitchen will not cook it, and this cannot be undone.'}</p>
                   <div role="group" aria-labelledby="cancel-question" class="flex flex-wrap gap-2">
                     <button type="button" data-cancel-yes class="inline-flex min-h-[52px] cursor-pointer items-center rounded-control bg-salt px-6 text-[17px] font-bold text-white disabled:cursor-wait disabled:opacity-60">Yes, cancel it</button>
                     <button type="button" data-cancel-no class="inline-flex min-h-[52px] cursor-pointer items-center rounded-control border-[1.5px] border-field bg-capiz px-6 text-[17px] font-bold text-ink">Keep my order</button>
