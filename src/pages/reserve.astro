@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import ReservationPicker from '../components/ReservationPicker';
 import { branches } from '../lib/branches';
 import { MAX_GUESTS, SITTINGS, slotsFor, upcomingDays } from '../lib/reservations';
+import { siteKey } from '../lib/turnstile-env';
 
 // Rendered per request so the days start from today
 export const prerender = false;
@@ -26,6 +27,6 @@ const initial = {
 <Base title="Reserve a table | Dulang" description="Ask for a table at Dulang Kapitolyo or Maginhawa. The branch confirms by text.">
   <div class="mx-auto max-w-[1440px] px-5 pt-[60px] max-wide:pb-10 wide:px-10 wide:pb-[104px]">
     <h1 class="display mb-10 text-[78px] wide:text-[132px] wide:leading-[.82]">Reserve a table</h1>
-    <ReservationPicker client:load days={days} initial={initial} branches={branches.map(({ id, name, phone }) => ({ id, name, phone }))} />
+    <ReservationPicker client:load days={days} initial={initial} siteKey={siteKey()} branches={branches.map(({ id, name, phone }) => ({ id, name, phone }))} />
   </div>
 </Base>

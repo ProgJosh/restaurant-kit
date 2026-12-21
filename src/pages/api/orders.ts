@@ -6,6 +6,7 @@ import { z } from 'zod';
 import * as s from '../../db/schema';
 import { inChunks, ITEMS_PER_INSERT, totals } from '../../lib/orders';
 import { shortOf } from '../../lib/stock';
+import { formCheck } from '../../lib/turnstile-env';
 
 export const prerender = false;
 
@@ -25,6 +26,7 @@ const Body = z.object({
   }).nullable(),
   cashBill: z.number().int().positive().nullable(),
   items: z.array(z.object({ id: z.string(), qty: z.number().int().min(1).max(30) })).min(1).max(40),
+  turnstile: z.string().max(2048).optional(),
 }).refine((b) => b.type === 'pickup' || b.address, { message: 'Delivery needs an address' });
 
 const json = (data: unknown, status = 200) => Response.json(data, { status });
@@ -33,6 +35,8 @@ export const POST: APIRoute = async ({ request }) => {
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json({ error: parsed.error.issues[0]?.message }, 400);
   const b = parsed.data;
+  const spam = await formCheck(request, b.turnstile, 'order');
+  if (spam) return json({ error: spam }, 403);
   const db = drizzle(env.DB, { schema: s });
 
   const [branch] = await db.select().from(s.branches).where(eq(s.branches.id, b.branchId));

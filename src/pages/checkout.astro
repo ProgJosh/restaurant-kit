@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Checkout from '../components/Checkout';
 import { branches } from '../lib/branches';
 import { loadDishes } from '../lib/dishes';
+import { siteKey } from '../lib/turnstile-env';
 
 export const prerender = false;
 
@@ -13,7 +14,7 @@ const { dishes, failed } = await loadDishes();
     <h1 class="display mb-10 text-[78px] wide:text-[132px] wide:leading-[.82]">Check out</h1>
     {dishes.length > 0 ? (
       // client:only because the page depends on the saved cart, which only the browser has
-      <Checkout client:only="react" dishes={dishes} branches={branches.map(({ id, name }) => ({ id, name }))}>
+      <Checkout client:only="react" dishes={dishes} siteKey={siteKey()} branches={branches.map(({ id, name }) => ({ id, name }))}>
         <p slot="fallback" class="text-lg">Loading your order…</p>
       </Checkout>
     ) : (

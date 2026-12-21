@@ -4,6 +4,8 @@ import type { Dish } from './TablePicker';
 import { OrderLines, useOrder } from './Cart';
 import { branch, clearCart, lastOrder, orderType } from '../lib/cart';
 import { cashChoices, changeFor, cleanMobile, DELIVERY_FEE, peso, type OrderType } from '../lib/orders';
+import { NO_TOKEN } from '../lib/turnstile';
+import Turnstile from './Turnstile';
 
 type Branch = { id: string; name: string };
 
@@ -29,13 +31,15 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export default function Checkout({ dishes, branches }: { dishes: Dish[]; branches: Branch[] }) {
+export default function Checkout({ dishes, branches, siteKey }: { dishes: Dish[]; branches: Branch[]; siteKey: string }) {
   const { type, lines, subtotal, deliveryFee, total, blocked } = useOrder(dishes);
   const saved = useStore(branch);
   const [fields, setFields] = useState({ street: '', barangay: '', city: '', landmark: '', name: '', mobile: '' });
   const [cashBill, setCashBill] = useState<number | null>(null);
   const [state, setState] = useState<'editing' | 'sending' | 'sent'>('editing');
   const [error, setError] = useState('');
+  const [token, setToken] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
 
   const chosen = branches.find((b) => b.id === saved) ?? branches[0]!;
   const bills = cashChoices(total);
@@ -52,6 +56,7 @@ export default function Checkout({ dishes, branches }: { dishes: Dish[]; branche
     if (state !== 'editing' || blocked || !lines.length) return;
     const mobile = cleanMobile(fields.mobile);
     if (!/^09\d{9}$/.test(mobile)) return setError('Enter a mobile number like 0917 555 0134');
+    if (!token) return setError(NO_TOKEN);
     setError('');
     setState('sending');
     const { name, street, barangay, city, landmark } = fields;
@@ -62,11 +67,13 @@ export default function Checkout({ dishes, branches }: { dishes: Dish[]; branche
         branchId: chosen.id, type, customer: name, mobile, cashBill: bill,
         address: delivery ? { street, barangay, city, landmark } : null,
         items: lines.map((l) => ({ id: l.dish.id, qty: l.qty })),
+        turnstile: token,
       }),
     }).catch(() => null);
     const result = (await response?.json().catch(() => null)) as { id?: string; error?: string } | null | undefined;
     if (!response?.ok || !result?.id) {
       setState('editing');
+      setRound((n) => n + 1); // the token was used up, so fetch a fresh one
       return setError(result?.error ?? 'We could not send your order. Check your connection and try again.');
     }
     lastOrder.set(result.id);
@@ -141,6 +148,8 @@ export default function Checkout({ dishes, branches }: { dishes: Dish[]; branche
               ))}
             </div>
           </section>
+
+          <Turnstile siteKey={siteKey} action="order" round={round} onToken={setToken} />
         </form>
 
         <aside aria-label="Your order" className="rounded-panel bg-paper p-7 wide:sticky wide:top-5 wide:max-h-[calc(100vh-40px)] wide:overflow-y-auto">

@@ -5,6 +5,7 @@ import { and, eq, gte, inArray, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import * as s from '../../db/schema';
 import { branches } from '../../lib/branches';
+import { formCheck } from '../../lib/turnstile-env';
 import { freeTable, MAX_GUESTS, minutesFor, slotsFor, startsAt, upcomingDays } from '../../lib/reservations';
 
 export const prerender = false;
@@ -22,6 +23,7 @@ const Body = Choice.extend({
   name: z.string({ message: 'Tell us your name' }).trim().min(2, 'Tell us your name').max(80, 'Tell us your name'),
   mobile: z.string().regex(/^09\d{9}$/, 'Enter a mobile number like 0917 555 0134'),
   note: z.string().trim().max(200, 'Keep the note under 200 characters'),
+  turnstile: z.string().max(2048).optional(),
 });
 
 // Everything needed to work out which times are still open on one day
@@ -59,7 +61,9 @@ export const GET: APIRoute = async ({ url }) => {
 export const POST: APIRoute = async ({ request }) => {
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json({ error: parsed.error.issues[0]?.message }, 400);
-  const { branchId, date, time, guests, name, mobile, note } = parsed.data;
+  const { branchId, date, time, guests, name, mobile, note, turnstile } = parsed.data;
+  const spam = await formCheck(request, turnstile, 'reserve');
+  if (spam) return json({ error: spam }, 403);
   if (!slots(branchId, date, Date.now() / 1000).includes(time)) return json({ error: 'That time can no longer be booked. Please pick another.' }, 409);
 
   const { db, tables, bookings } = await load(branchId, date);

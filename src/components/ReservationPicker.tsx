@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { cleanMobile } from '../lib/orders';
 import { dateParts, MAX_GUESTS, SITTINGS, startsAt } from '../lib/reservations';
 import { clock } from '../lib/tracking';
+import { NO_TOKEN } from '../lib/turnstile';
+import Turnstile from './Turnstile';
 
 type Branch = { id: string; name: string; phone: string };
 type Day = { date: string; closed: boolean };
 type Slot = { time: string; full: boolean };
-type Props = { branches: Branch[]; days: Day[]; initial: { branch: string; day: string; time: string; guests: number } };
+type Props = { branches: Branch[]; days: Day[]; initial: { branch: string; day: string; time: string; guests: number }; siteKey: string };
 
 const choice = (on: boolean) =>
   `cursor-pointer rounded-control border-[1.5px] font-bold disabled:cursor-not-allowed disabled:border-line disabled:bg-transparent disabled:text-[#5F6F65] ${on ? 'border-leaf bg-leaf text-capiz' : 'border-field bg-paper text-ink'}`;
@@ -15,7 +17,7 @@ const submit = 'flex min-h-[58px] w-full cursor-pointer items-center rounded-con
 const heading = 'mb-3.5 text-[22px] font-bold';
 const label = (time: string) => clock(startsAt('2026-01-01', time)); // "19:00" to "7:00 pm"
 
-export default function ReservationPicker({ branches, days, initial }: Props) {
+export default function ReservationPicker({ branches, days, initial, siteKey }: Props) {
   const [branchId, setBranch] = useState(initial.branch);
   const [guests, setGuests] = useState(initial.guests);
   const [date, setDate] = useState(initial.day);
@@ -25,6 +27,8 @@ export default function ReservationPicker({ branches, days, initial }: Props) {
   const [reload, setReload] = useState(0);
   const [state, setState] = useState<'editing' | 'sending' | 'sent'>('editing');
   const [error, setError] = useState('');
+  const [token, setToken] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -53,16 +57,18 @@ export default function ReservationPicker({ branches, days, initial }: Props) {
     if (state !== 'editing' || !time) return;
     const mobile = cleanMobile(fields.mobile);
     if (!/^09\d{9}$/.test(mobile)) return setError('Enter a mobile number like 0917 555 0134');
+    if (!token) return setError(NO_TOKEN);
     setError('');
     setState('sending');
     const response = await fetch('/api/reservations', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ branchId, date, time, guests, name: fields.name, mobile, note: fields.note }),
+      body: JSON.stringify({ branchId, date, time, guests, name: fields.name, mobile, note: fields.note, turnstile: token }),
     }).catch(() => null);
     if (response?.status === 201) return setState('sent');
     const result = (await response?.json().catch(() => null)) as { error?: string } | null | undefined;
     setState('editing');
+    setRound((n) => n + 1); // the token was used up, so fetch a fresh one
     setError(result?.error ?? 'We could not send your request. Check your connection and try again.');
     if (response?.status === 409) setReload((n) => n + 1); // show what is free now
   }
@@ -171,6 +177,7 @@ export default function ReservationPicker({ branches, days, initial }: Props) {
               <label className="flex flex-col gap-[7px] text-base font-bold wide:col-span-2">Anything we should prepare?
                 <input {...field('note')} maxLength={200} placeholder="High chair, birthday, peanut allergy" className={control} />
               </label>
+              <Turnstile siteKey={siteKey} action="reserve" round={round} onToken={setToken} />
             </form>
           </section>
         </div>
