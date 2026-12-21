@@ -14,6 +14,7 @@ export function add(id: string, by = 1) {
 }
 
 export const lastOrder = persistentAtom<string>('dulang:lastOrder', ''); // lets "Track order" find it again
+export const lastBooking = persistentAtom<string>('dulang:lastBooking', ''); // lets "Your booking" find it again
 
 export function clearCart() {
   for (const id of Object.keys(cart.get())) cart.setKey(id, undefined);

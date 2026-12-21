@@ -26,11 +26,18 @@ export const POST: APIRoute = async ({ params, request }) => {
 
   const [booking] = await db.select({ branchId: r.branchId, status: r.status, guests: r.guests }).from(r).where(eq(r.id, params.id!));
   if (!booking) return fail('We could not find that booking', 404);
+  if (booking.status === 'cancelled') return fail('The guest cancelled this booking', 409);
   if (booking.status !== from) return changed();
+
+  // The guest may cancel between the read above and the change below
+  const why = async (otherwise: Response) => {
+    const [latest] = await db.select({ status: r.status }).from(r).where(eq(r.id, params.id!));
+    return latest?.status === 'cancelled' ? fail('The guest cancelled this booking', 409) : otherwise;
+  };
 
   if (action !== 'confirm') {
     const moved = await db.update(r).set({ status: to }).where(and(eq(r.id, params.id!), eq(r.status, from))).returning({ id: r.id });
-    return moved.length ? Response.json({ status: to }) : changed();
+    return moved.length ? Response.json({ status: to }) : why(changed());
   }
 
   if (!tableId) return fail('Pick a table', 400);
@@ -48,5 +55,5 @@ export const POST: APIRoute = async ({ params, request }) => {
         and other.starts_at + other.minutes * 60 > reservations.starts_at
         and other.table_id = ${tableId} and other.status in ('confirmed', 'seated')
     )`);
-  return confirmed.meta.changes ? Response.json({ status: to }) : fail('That table is taken at that time', 409);
+  return confirmed.meta.changes ? Response.json({ status: to }) : why(fail('That table is taken at that time', 409));
 };

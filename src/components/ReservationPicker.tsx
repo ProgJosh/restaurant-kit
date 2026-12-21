@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { lastBooking } from '../lib/cart';
 import { cleanMobile } from '../lib/orders';
 import { dateParts, MAX_GUESTS, SITTINGS, startsAt } from '../lib/reservations';
 import { clock } from '../lib/tracking';
@@ -65,24 +66,20 @@ export default function ReservationPicker({ branches, days, initial, siteKey }: 
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ branchId, date, time, guests, name: fields.name, mobile, note: fields.note, turnstile: token }),
     }).catch(() => null);
-    if (response?.status === 201) return setState('sent');
-    const result = (await response?.json().catch(() => null)) as { error?: string } | null | undefined;
+    const result = (await response?.json().catch(() => null)) as { id?: string; error?: string } | null | undefined;
+    if (response?.status === 201 && result?.id) {
+      lastBooking.set(result.id);
+      setState('sent');
+      return window.location.assign(`/booking/${result.id}`);
+    }
     setState('editing');
     setRound((n) => n + 1); // the token was used up, so fetch a fresh one
     setError(result?.error ?? 'We could not send your request. Check your connection and try again.');
     if (response?.status === 409) setReload((n) => n + 1); // show what is free now
   }
 
-  if (state === 'sent') {
-    return (
-      <div role="status" className="max-w-[560px] rounded-panel bg-salt p-8 text-white">
-        <h2 className="display mb-6 text-[64px] leading-[.86] wide:text-[84px]">Request sent</h2>
-        <p className="text-[21px] font-semibold leading-[1.4]">{label(picked)}<br />{summary}</p>
-        <p className="mt-6 text-base leading-normal">The table is not booked until the branch confirms by text, usually within 15 minutes. To change or cancel, call {branch.phone}.</p>
-        <button type="button" className={`${submit} mt-6 justify-center`} onClick={() => { setState('editing'); setPicked(''); setReload((n) => n + 1); }}>Make another request</button>
-      </div>
-    );
-  }
+  // Shown only for the moment before the booking page opens
+  if (state === 'sent') return <p role="status" className="text-lg">Request sent. <a href={`/booking/${lastBooking.get()}`} className="font-bold underline">Open your booking page</a></p>;
 
   const alert = error && <p role="alert" className="text-[17px] font-bold">{error}</p>;
   const disabled = !time || state === 'sending';
@@ -191,7 +188,7 @@ export default function ReservationPicker({ branches, days, initial, siteKey }: 
             {alert}
             <button type="submit" form="reserve" disabled={disabled} className={`${submit} justify-center`}>{action}</button>
           </div>
-          <p className="text-base leading-normal">The branch confirms by text, usually within 15 minutes. We hold tables for 15 minutes past the hour you picked.</p>
+          <p className="text-base leading-normal">The branch confirms by text, usually within 15 minutes, and your booking page shows their answer. We hold tables for 15 minutes past the hour you picked.</p>
         </aside>
       </div>
       <div className="sticky bottom-0 -mx-5 mt-6 bg-salt px-5 pb-4 pt-3 text-white wide:hidden">

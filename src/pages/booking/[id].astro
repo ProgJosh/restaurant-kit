@@ -1,0 +1,149 @@
+---
+import Base from '../../layouts/Base.astro';
+import { env } from 'cloudflare:workers';
+import { drizzle } from 'drizzle-orm/d1';
+import { eq } from 'drizzle-orm';
+import * as s from '../../db/schema';
+import { branches } from '../../lib/branches';
+import { bookingView } from '../../lib/booking';
+import { dateParts } from '../../lib/reservations';
+import { clock } from '../../lib/tracking';
+
+export const prerender = false;
+
+const db = drizzle(env.DB, { schema: s });
+const id = Astro.params.id!;
+const [booking] = await db.select().from(s.reservations).where(eq(s.reservations.id, id));
+if (!booking) Astro.response.status = 404;
+Astro.response.headers.set('cache-control', 'no-store');
+
+const now = Math.floor(Date.now() / 1000);
+const view = booking && bookingView(booking, now);
+const branch = branches.find((b) => b.id === booking?.branchId) ?? branches[0]!;
+const day = booking && dateParts(new Date(booking.startsAt * 1000).toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' }));
+const when = booking && day ? `${day.long}, ${day.day} ${day.longMonth}, ${clock(booking.startsAt)}` : '';
+const guests = booking ? `${booking.guests} ${booking.guests === 1 ? 'guest' : 'guests'}` : '';
+const call = `tel:${branch.phone.replaceAll(' ', '')}`;
+---
+<Base title={booking ? `Your booking | Dulang` : 'Booking not found | Dulang'} noindex>
+  {!booking || !view ? (
+    <section class="mx-auto max-w-[1440px] px-5 pb-[104px] pt-[60px] wide:px-10">
+      <h1 class="display mb-8 text-[64px] wide:text-[92px]">We can’t find that booking</h1>
+      <p class="text-lg">Check that the whole link was copied, or call the branch.</p>
+      <ul class="mt-4">
+        {branches.map((b) => <li><a href={`tel:${b.phone.replaceAll(' ', '')}`} class="inline-block py-2.5 text-lg font-bold underline">{b.name}, {b.phone}</a></li>)}
+      </ul>
+    </section>
+  ) : (
+    <Fragment>
+      <section class="bg-salt text-white" data-booking={id} data-status={booking.status} data-open={view.open ? '' : undefined}>
+        <div class="mx-auto max-w-[1440px] px-5 py-[60px] wide:px-10 wide:pb-14 wide:pt-12">
+          <p class="mb-[18px] text-lg font-semibold">Table for {booking.name}</p>
+          <h1 class="display text-balance text-[78px] wide:text-[clamp(78px,10.4vw,150px)] wide:leading-[.82]">{view.headline}</h1>
+          <p class="mt-8 max-w-[640px] text-[21px] font-semibold leading-[1.4]">{view.message}</p>
+        </div>
+      </section>
+
+      <section class="mx-auto max-w-[1440px] px-5 py-[60px] wide:px-10 wide:pb-24 wide:pt-16">
+        <div class="grid items-start gap-14 wide:grid-cols-2">
+          <div class="text-lg leading-normal">
+            <h2 class="mb-2.5 text-[22px] font-bold">Your booking</h2>
+            <dl>
+              <div class="flex justify-between gap-4 border-b border-line py-3"><dt>When</dt><dd class="text-right font-bold">{when}</dd></div>
+              <div class="flex justify-between gap-4 border-b border-line py-3"><dt>Guests</dt><dd class="text-right font-bold">{guests}</dd></div>
+              <div class="flex justify-between gap-4 border-b border-line py-3"><dt>Branch</dt><dd class="text-right font-bold">Dulang {branch.name}</dd></div>
+            </dl>
+            {!view.open && (
+              <a href={`/reserve?branch=${branch.id}&guests=${booking.guests}`} class="mt-6 inline-flex min-h-[52px] items-center rounded-control bg-yolk px-6 text-[17px] font-bold text-ink">Book another table</a>
+            )}
+          </div>
+          <div class="text-lg leading-normal">
+            <h2 class="mb-1.5 text-[22px] font-bold">{view.canCancel ? 'Need to change it?' : 'Need help?'}</h2>
+            <p class="mb-4">
+              {view.canCancel ? 'Call the branch to change the time or the number of guests.' : 'Call the branch about this booking.'}
+              {view.canCancel && ` You can cancel it here until ${clock(booking.startsAt)}.`}
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <a href={call} class="inline-flex min-h-[52px] items-center rounded-control bg-leaf px-6 text-[17px] font-bold text-capiz">
+                Call {branch.name}, {branch.phone.slice(-9)}
+              </a>
+              {view.canCancel && (
+                <button type="button" data-cancel-open class="inline-flex min-h-[52px] cursor-pointer items-center rounded-control border-[1.5px] border-field bg-paper px-6 text-[17px] font-bold text-ink">
+                  Cancel this booking
+                </button>
+              )}
+            </div>
+            {view.canCancel && (
+              <div data-cancel-confirm hidden class="mt-5 rounded-panel bg-paper p-6">
+                <p id="cancel-question" class="mb-4 font-bold">Cancel your table for {guests} on {when}? This cannot be undone.</p>
+                <div role="group" aria-labelledby="cancel-question" class="flex flex-wrap gap-2">
+                  <button type="button" data-cancel-yes class="inline-flex min-h-[52px] cursor-pointer items-center rounded-control bg-salt px-6 text-[17px] font-bold text-white disabled:cursor-wait disabled:opacity-60">Yes, cancel it</button>
+                  <button type="button" data-cancel-no class="inline-flex min-h-[52px] cursor-pointer items-center rounded-control border-[1.5px] border-field bg-capiz px-6 text-[17px] font-bold text-ink">Keep my booking</button>
+                </div>
+              </div>
+            )}
+            <p data-cancel-error role="alert" class="mt-3 font-bold text-salt empty:hidden"></p>
+          </div>
+        </div>
+      </section>
+    </Fragment>
+  )}
+</Base>
+
+<script>
+  import { lastBooking } from '../../lib/cart';
+
+  const section = document.querySelector<HTMLElement>('[data-booking]');
+  const { booking, status } = section?.dataset ?? {};
+  if (booking) lastBooking.set(booking); // opened from a text or another device: "Your booking" finds it next time
+
+  // Asks every 20 seconds and reloads when the branch answers. Stops when the booking is finished, waits while the tab is hidden.
+  if (booking && section?.hasAttribute('data-open')) {
+    let timer: number | undefined;
+    const check = async () => {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      const response = await fetch(`/api/reservations/${booking}`).catch(() => null);
+      const latest = response?.ok ? ((await response.json()) as { status: string }) : null;
+      if (latest && latest.status !== status) return window.location.reload();
+      window.clearTimeout(timer); // another check may have started while this one waited
+      timer = window.setTimeout(check, 20_000);
+    };
+    document.addEventListener('visibilitychange', check);
+    timer = window.setTimeout(check, 20_000);
+  }
+
+  // Cancel, until the booking time. Asks once more before sending.
+  const open = document.querySelector<HTMLButtonElement>('[data-cancel-open]');
+  const confirm = document.querySelector<HTMLElement>('[data-cancel-confirm]');
+  const yes = document.querySelector<HTMLButtonElement>('[data-cancel-yes]');
+  const no = document.querySelector<HTMLButtonElement>('[data-cancel-no]');
+  const problem = document.querySelector<HTMLElement>('[data-cancel-error]');
+  if (booking && open && confirm && yes && no && problem) {
+    open.addEventListener('click', () => {
+      problem.textContent = '';
+      confirm.hidden = false;
+      open.hidden = true;
+      no.focus();
+    });
+    no.addEventListener('click', () => {
+      confirm.hidden = true;
+      open.hidden = false;
+      open.focus();
+    });
+    yes.addEventListener('click', async () => {
+      yes.disabled = true;
+      yes.textContent = 'Cancelling…';
+      const response = await fetch(`/api/reservations/${booking}/cancel`, { method: 'POST' }).catch(() => null);
+      if (response?.ok) return window.location.reload();
+      const result = (await response?.json().catch(() => null)) as { error?: string } | null | undefined;
+      yes.disabled = false;
+      yes.textContent = 'Yes, cancel it';
+      confirm.hidden = true;
+      // Declined or started in the meantime: the button no longer applies
+      open.hidden = response?.status === 409;
+      problem.textContent = result?.error ?? 'We could not cancel the booking. Check your connection and try again.';
+      if (!open.hidden) open.focus();
+    });
+  }
+</script>

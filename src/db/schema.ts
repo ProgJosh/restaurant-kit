@@ -63,7 +63,7 @@ export const reservations = sqliteTable('reservations', {
   id: text('id').primaryKey(),
   branchId: text('branch_id').notNull().references(() => branches.id),
   tableId: text('table_id').references(() => tables.id), // set when staff confirm
-  status: text('status', { enum: ['requested', 'confirmed', 'seated', 'done', 'declined', 'no_show'] }).notNull().default('requested'),
+  status: text('status', { enum: ['requested', 'confirmed', 'seated', 'done', 'declined', 'no_show', 'cancelled'] }).notNull().default('requested'), // cancelled: by the guest
   name: text('name').notNull(),
   mobile: text('mobile').notNull(),
   guests: integer('guests').notNull(),

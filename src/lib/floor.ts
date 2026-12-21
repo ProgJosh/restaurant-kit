@@ -3,7 +3,7 @@ import { dateParts } from './reservations';
 import { clock } from './tracking';
 
 export type LiveStatus = 'requested' | 'confirmed' | 'seated'; // the ones that still hold a table
-export type ResStatus = LiveStatus | 'done' | 'declined' | 'no_show';
+export type ResStatus = LiveStatus | 'done' | 'declined' | 'no_show' | 'cancelled'; // cancelled: by the guest
 
 export const STEPS = {
   confirm: ['requested', 'confirmed'],

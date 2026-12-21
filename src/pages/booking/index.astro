@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import { branches } from '../../lib/branches';
+---
+<Base title="Your booking | Dulang" noindex>
+  <section class="mx-auto max-w-[1440px] px-5 pb-[104px] pt-[60px] wide:px-10">
+    <h1 class="display mb-8 text-[78px] wide:text-[132px] wide:leading-[.82]">Your booking</h1>
+    <p class="max-w-[560px] text-lg">We have no booking saved in this browser. Open the link you got when you asked for a table, or call the branch.</p>
+    <ul class="mt-4">
+      {branches.map((b) => <li><a href={`tel:${b.phone.replaceAll(' ', '')}`} class="inline-block py-2.5 text-lg font-bold underline">{b.name}, {b.phone}</a></li>)}
+    </ul>
+    <a href="/reserve" class="mt-6 inline-flex min-h-[52px] items-center rounded-control bg-yolk px-6 text-[17px] font-bold text-ink">Reserve a table</a>
+  </section>
+</Base>
+
+<script>
+  import { lastBooking } from '../../lib/cart';
+  const id = lastBooking.get();
+  if (id) window.location.replace(`/booking/${encodeURIComponent(id)}`);
+</script>
