@@ -89,11 +89,28 @@ const bar = { done: 'bg-ink', current: 'bg-salt', next: 'bg-[#C9820A]' };
               <h2 class="mb-1.5 text-[22px] font-bold">{canAdd ? 'Forgot something?' : 'Need help?'}</h2>
               <p class="mb-4">
                 {canAdd ? `Call the branch before ${clock(deadline)} and they can still add to it.` : 'Call the branch about this order.'}
-                {order.status === 'new' && ' To cancel, call before the kitchen accepts it.'}
+                {order.status === 'new' && ' You can cancel it here until the kitchen accepts it.'}
               </p>
-              <a href={`tel:${branch.phone.replaceAll(' ', '')}`} class="inline-flex min-h-[52px] items-center rounded-control bg-leaf px-6 text-[17px] font-bold text-capiz">
-                Call {branch.name}, {branch.phone.slice(-9)}
-              </a>
+              <div class="flex flex-wrap gap-2">
+                <a href={`tel:${branch.phone.replaceAll(' ', '')}`} class="inline-flex min-h-[52px] items-center rounded-control bg-leaf px-6 text-[17px] font-bold text-capiz">
+                  Call {branch.name}, {branch.phone.slice(-9)}
+                </a>
+                {order.status === 'new' && (
+                  <button type="button" data-cancel-open class="inline-flex min-h-[52px] cursor-pointer items-center rounded-control border-[1.5px] border-field bg-paper px-6 text-[17px] font-bold text-ink">
+                    Cancel this order
+                  </button>
+                )}
+              </div>
+              {order.status === 'new' && (
+                <div data-cancel-confirm hidden class="mt-5 rounded-panel bg-paper p-6">
+                  <p id="cancel-question" class="mb-4 font-bold">Cancel order DL-{order.number}? The kitchen will not cook it, and this cannot be undone.</p>
+                  <div role="group" aria-labelledby="cancel-question" class="flex flex-wrap gap-2">
+                    <button type="button" data-cancel-yes class="inline-flex min-h-[52px] cursor-pointer items-center rounded-control bg-salt px-6 text-[17px] font-bold text-white disabled:cursor-wait disabled:opacity-60">Yes, cancel it</button>
+                    <button type="button" data-cancel-no class="inline-flex min-h-[52px] cursor-pointer items-center rounded-control border-[1.5px] border-field bg-capiz px-6 text-[17px] font-bold text-ink">Keep my order</button>
+                  </div>
+                </div>
+              )}
+              <p data-cancel-error role="alert" class="mt-3 font-bold text-salt empty:hidden"></p>
             </div>
           </div>
         </div>
@@ -118,5 +135,39 @@ const bar = { done: 'bg-ink', current: 'bg-salt', next: 'bg-[#C9820A]' };
     };
     document.addEventListener('visibilitychange', check);
     timer = window.setTimeout(check, 20_000);
+  }
+
+  // Cancel, while the order is still new. Asks once more before sending.
+  const open = document.querySelector<HTMLButtonElement>('[data-cancel-open]');
+  const confirm = document.querySelector<HTMLElement>('[data-cancel-confirm]');
+  const yes = document.querySelector<HTMLButtonElement>('[data-cancel-yes]');
+  const no = document.querySelector<HTMLButtonElement>('[data-cancel-no]');
+  const problem = document.querySelector<HTMLElement>('[data-cancel-error]');
+  if (order && open && confirm && yes && no && problem) {
+    open.addEventListener('click', () => {
+      problem.textContent = '';
+      confirm.hidden = false;
+      open.hidden = true;
+      no.focus();
+    });
+    no.addEventListener('click', () => {
+      confirm.hidden = true;
+      open.hidden = false;
+      open.focus();
+    });
+    yes.addEventListener('click', async () => {
+      yes.disabled = true;
+      yes.textContent = 'Cancelling…';
+      const response = await fetch(`/api/orders/${order}/cancel`, { method: 'POST' }).catch(() => null);
+      if (response?.ok) return window.location.reload();
+      const result = (await response?.json().catch(() => null)) as { error?: string } | null | undefined;
+      yes.disabled = false;
+      yes.textContent = 'Yes, cancel it';
+      confirm.hidden = true;
+      // The kitchen took it in the meantime: the button no longer applies
+      open.hidden = response?.status === 409;
+      problem.textContent = result?.error ?? 'We could not cancel the order. Check your connection and try again.';
+      if (!open.hidden) open.focus();
+    });
   }
 </script>

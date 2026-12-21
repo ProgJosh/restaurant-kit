@@ -22,6 +22,7 @@ export const POST: APIRoute = async ({ params, request }) => {
 
   const [order] = await db.select({ type: s.orders.type, status: s.orders.status }).from(s.orders).where(eq(s.orders.id, params.id!));
   if (!order) return fail('We could not find that order', 404);
+  if (order.status === 'cancelled') return fail('The customer cancelled this order', 409);
   const to = nextStatus(from, order.type);
   if (order.status !== from || !to) return moved();
 

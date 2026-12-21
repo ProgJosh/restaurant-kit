@@ -166,7 +166,7 @@ export default function Checkout({ dishes, branches, siteKey }: { dishes: Dish[]
             {alert}
             <button type="submit" form="checkout" disabled={disabled} className={`${submit} justify-center`}>{action}</button>
           </div>
-          <p className="mt-3.5 text-base leading-normal text-mute max-wide:mt-0">The {chosen.name} branch cooks this. To cancel, call them before the kitchen accepts it.</p>
+          <p className="mt-3.5 text-base leading-normal text-mute max-wide:mt-0">The {chosen.name} branch cooks this. You can cancel from your tracking page until the kitchen accepts it.</p>
         </aside>
       </div>
       <div className="sticky bottom-0 -mx-5 mt-6 bg-capiz px-5 pb-4 pt-3 wide:hidden">
